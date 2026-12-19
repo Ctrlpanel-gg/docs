@@ -15,6 +15,7 @@
     "gg:run": "MESSAGE=updated bun scripts/gg/repackage.ts"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
     "@phosphor-icons/react": "^2.1.10",
     "@tailwindcss/postcss": "4.3.3",
     "cn": "^0.4.0",
@@ -22,9 +23,12 @@
     "fumadocs-mdx": "15.4.6",
     "fumadocs-openapi": "12.4.2",
     "fumadocs-ui": "16.16.2",
+    "gsap": "^3.15.0",
     "json-schema-typed": "^8.0.2",
     "lucide-react": "1.52.0",
     "next": "16.4.3",
+    "next-themes": "^0.4.6",
+    "ogl": "^1.0.11",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "tailwindcss": "4.3.3",

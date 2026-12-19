@@ -1,0 +1,146 @@
+.landing-layout {
+  --landing-background: #f8f9fa;
+  --landing-foreground: #101113;
+  --landing-muted: #434951;
+  --landing-line: color-mix(in srgb, var(--landing-foreground) 8%, transparent);
+  --landing-line-w: 2px;
+  background: var(--landing-background);
+  color: var(--landing-foreground);
+  font-family: 'Red Hat Display', 'Segoe UI', sans-serif;
+}
+.dark .landing-layout {
+  --landing-background: #18181b;
+  --landing-foreground: #f5f5f6;
+  --landing-muted: #b4b4bc;
+}
+
+/* Hairline grid: a centered column framed by thin rules. */
+.landing-grid {
+  position: relative;
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+}
+.landing-grid::before,
+.landing-grid::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--landing-line-w);
+  background: var(--landing-line);
+  pointer-events: none;
+}
+.landing-grid::before { left: 0; }
+.landing-grid::after { right: 0; }
+.landing-band { position: relative; }
+.landing-band::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--landing-line-w);
+  background: var(--landing-line);
+  pointer-events: none;
+}
+.landing-frame-mark {
+  position: absolute;
+  bottom: calc(var(--landing-line-w) / 2 - 3.5px);
+  z-index: 10;
+  width: 7px;
+  height: 7px;
+  background: color-mix(in srgb, var(--landing-foreground) 80%, transparent);
+  pointer-events: none;
+}
+.landing-frame-mark-left { left: calc(var(--landing-line-w) / 2 - 3.5px); }
+.landing-frame-mark-right { right: calc(var(--landing-line-w) / 2 - 3.5px); }
+
+/* Content fills the column; the inset moves to padding so the rules meet the rails. */
+.landing-product,
+.landing-administration {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: clamp(20px, 4vw, 48px);
+}
+.landing-product {
+  margin-block: 0;
+  padding-block: clamp(24px, 3vw, 40px);
+}
+.landing-administration {
+  --admin-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  --admin-gap: clamp(28px, 4vw, 56px);
+  padding-block: clamp(24px, 3vw, 40px);
+}
+
+.landing-dashboard-preview {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 2000 / 1086;
+  overflow: hidden;
+  border-radius: clamp(12px, 1.6vw, 24px);
+  background: #343d42;
+}
+.landing-dashboard-canvas { width: 2000px; height: 1086px; transform-origin: top left; pointer-events: none; user-select: none; }
+.landing-dashboard-canvas .cp-dashboard { min-height: 1086px; font-family: 'Red Hat Display', 'Segoe UI', sans-serif; }
+.landing-dashboard-canvas .cp-motd-body p { font-size: 32px; }
+.landing-preview-link { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 20px; outline: none; }
+.landing-preview-caption { display: inline-flex; align-items: center; gap: 16px; padding: 10px 17px; border: 1px solid #ffffff38; border-radius: 999px; background: #18181bea; color: #fff; font-size: 13px; font-weight: 500; opacity: 0; transform: translateY(5px); transition: opacity 160ms ease, transform 160ms ease; }
+.landing-preview-link:hover .landing-preview-caption, .landing-preview-link:focus-visible .landing-preview-caption { opacity: 1; transform: none; }
+.landing-preview-link:focus-visible { box-shadow: inset 0 0 0 4px #27a9e1; border-radius: inherit; }
+.landing-dashboard-preview noscript img { position: absolute; inset: 0; width: 100%; height: auto; }
+@media (max-width: 480px) {
+  .landing-preview-caption { font-size: 11px; padding: 7px 12px; }
+}
+
+/* Shared columns keep the heading and feature content aligned. */
+.landing-admin-header { display: grid; grid-template-columns: var(--admin-columns); align-items: start; gap: var(--admin-gap); }
+.landing-admin-header h2 { grid-column: 1; grid-row: 1; margin: 0; line-height: 1; }
+.landing-admin-copy { grid-column: 2; grid-row: 1; min-width: 0; width: 100%; max-width: 58ch; justify-self: start; }
+.landing-admin-ascii { display: block; margin: 0; padding: 0; border: 0; background: transparent; color: var(--landing-foreground); font: 500 clamp(7px, .7vw, 10px)/1.12 'SFMono-Regular', Consolas, 'Liberation Mono', monospace; letter-spacing: 0; white-space: pre; }
+.landing-admin-copy > p { margin: 0; color: var(--landing-muted); font-size: 14px; line-height: 1.65; }
+.landing-admin-copy > .landing-admin-lead { margin-bottom: 8px; color: var(--landing-foreground); font-size: 20px; font-weight: 500; line-height: 1.4; letter-spacing: -.02em; }
+.landing-admin-copy > a { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding-block: 4px; font-size: 12px; font-weight: 600; text-decoration: none; }
+.landing-admin-copy > a svg { width: 14px; height: 14px; }
+.landing-admin-copy > a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.landing-admin-copy > a:focus-visible { outline: 2px solid #27a9e1; outline-offset: 4px; }
+@media (max-width: 980px) {
+  .landing-administration { --admin-columns: minmax(0, 1fr) minmax(0, 1.1fr); --admin-gap: 24px; }
+  .landing-admin-header { grid-template-columns: 1fr; gap: 18px; }
+  .landing-admin-header h2, .landing-admin-copy { grid-column: auto; grid-row: auto; }
+  .landing-admin-copy { max-width: 520px; justify-self: start; }
+  .landing-admin-ascii { font-size: clamp(7px, 2.05vw, 10px); }
+}
+
+/*
+ * Theme toggle (MagicUI AnimatedThemeToggler).
+ * The reveal is a clip-path animation on the incoming root snapshot; the
+ * duration is fed from JS so the group and the animation stay in sync.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+html[data-magicui-theme-vt='active']::view-transition-group(root) {
+  animation-duration: var(--magicui-theme-toggle-vt-duration);
+}
+html[data-magicui-theme-vt='active']::view-transition-new(root) {
+  clip-path: var(--magicui-theme-vt-clip-from);
+}
+
+/*
+ * Hero pixel veil: a wash of the page background under the navbar that
+ * dissolves into the dot field, so the field rises out of the page colour
+ * (dark or light) instead of a hard-coded black band.
+ */
+.landing-hero-veil {
+  background: linear-gradient(
+    to bottom,
+    var(--landing-background) 0%,
+    color-mix(in srgb, var(--landing-background) 70%, transparent) 52%,
+    transparent 100%
+  );
+}

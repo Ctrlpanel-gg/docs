@@ -3,10 +3,11 @@
   display: grid;
   grid-template-columns: minmax(0, .75fr) minmax(0, 1.4fr);
   column-gap: clamp(24px, 4vw, 56px);
-  width: calc(100% - clamp(32px, 7.6vw, 120px));
-  max-width: 1280px;
-  margin-inline: auto;
-  padding-block: 32px;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: clamp(20px, 4vw, 48px);
+  padding-block: clamp(24px, 3vw, 40px);
   color: var(--landing-foreground);
   scroll-margin-top: calc(var(--fd-nav-height, 56px) + 20px);
 }
@@ -27,7 +28,7 @@
 .market p { font-size: 12px; }
 .divider { margin-top: 0; }
 @media (max-width: 980px) {
-  .themes { column-gap: 24px; width: calc(100% - 32px); }
+  .themes { column-gap: 24px; }
 }
 @media (max-width: 760px) {
   .themes { grid-template-columns: minmax(0, 1fr); row-gap: 24px; padding-block: 24px; }
