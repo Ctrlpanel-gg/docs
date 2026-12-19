@@ -54,7 +54,7 @@ export function LandingFooter() {
       </nav>
 
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-dashed border-[color-mix(in_srgb,var(--landing-foreground)_25%,transparent)] px-7 py-4 font-mono text-[10px] leading-relaxed text-[var(--landing-muted)] max-sm:px-5">
-          <p className="m-0">© {new Date().getFullYear()} CtrlPanel.gg (Design by <a href="https://nadhi.dev"><u>Nadhi.dev</u></a> and <u>Simba)</u> · Made with love</p>
+          <p className="m-0">© {new Date().getFullYear()} CtrlPanel.gg (Design by <a href="https://nadhi.dev"><u>Nadhi.dev</u></a> and <u>Simba</u>) · Made with love</p>
         <p className="m-0">CtrlPanel.gg is not affiliated with Discord.</p>
       </div>
       </div>
