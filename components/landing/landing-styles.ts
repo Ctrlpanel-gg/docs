@@ -73,9 +73,4 @@ export const landingButtonFaceAltClass = [
 	'group-hover:duration-500 group-focus-visible:duration-500',
 ].join(' ');
 
-/** Full-width repeating `$` band. */
-export const dollarDividerClass = [
-	'pointer-events-none w-full select-none overflow-hidden whitespace-pre',
-	'font-mono font-medium text-[var(--landing-foreground)] text-[length:var(--landing-ascii-size)] leading-[1.16] tracking-normal',
-	'opacity-25 [scroll-margin-top:calc(var(--fd-nav-height,56px)_+_16px)]',
-].join(' ');
+

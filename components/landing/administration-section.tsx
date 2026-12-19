@@ -11,8 +11,6 @@ const adminWordmark = String.raw`  /$$$$$$        /$$               /$$
 | $$  | $$|  $$$$$$$| $$ | $$ | $$| $$| $$  | $$
 |__/  |__/ \_______/|__/ |__/ |__/|__/|__/  |__/`;
 
-export { AdministrationOverview as AdministrationGraphic } from './administration-overview';
-
 export function AdministrationSection() {
   return <>
     <section id="administration" className="landing-administration" aria-labelledby="administration-title">
