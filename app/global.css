@@ -150,7 +150,6 @@
   --landing-foreground: var(--color-fd-foreground);
   --landing-muted: var(--color-fd-muted-foreground);
   --landing-ascii-size: clamp(3.3px, 1.16vw, 15px);
-  --landing-rail-width: clamp(8px, 1.2vw, 20px);
 }
 
 @media (max-width: 480px) {
