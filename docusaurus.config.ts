@@ -225,18 +225,14 @@ const config: Config = {
       {
         docs: {
           includeCurrentVersion: false,
-          lastVersion: "1.2.x",
+          lastVersion: "1.x",
+          // Beta files remain on disk; restore their entries in versions.json and here to publish them again.
           versions: {
-            'beta': {
-              label: '1.3.0 (Public Beta)',
-              path: 'beta',
-              banner: 'none',
+            '1.x': {
+              label: '1.x (Latest)',
             },
-            '1.2.x': {
-              label: '1.2.x (Latest)',
-            },
-            'archive': {
-              label: 'Archive',
+            '0.x': {
+              label: '0.x',
             },
           },
           editUrl: "https://github.com/Ctrlpanel-gg/docs/tree/main",
@@ -262,6 +258,22 @@ const config: Config = {
       '@docusaurus/plugin-client-redirects',
       {
         redirects: [
+          {
+            from: ['/docs/1.0.0', '/docs/1.0.x', '/docs/1.1.x', '/docs/1.2.x'],
+            to: '/docs',
+          },
+          {
+            from: ['/docs/0.8.x', '/docs/0.9.0', '/docs/0.9.x'],
+            to: '/docs/0.x',
+          },
+          {
+            from: '/docs/updating/from-1.1.x',
+            to: '/docs/updating/from-1.x',
+          },
+          {
+            from: '/docs/updating/from-1.2.x',
+            to: '/docs/updating/from-1.x',
+          },
           {
             from: '/docs/intro',
             to: '/docs',

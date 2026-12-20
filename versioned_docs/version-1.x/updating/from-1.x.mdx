@@ -1,0 +1,108 @@
+---
+sidebar_position: 1
+---
+
+# Updating within 1.x
+
+This guide covers updates within the 1.x release line.
+
+:::danger
+Always back up your database and any code changes before updating! It's better to not need them, than to lose everything when you do. We've explained how to do that [here](/docs/guides/backup).
+
+Without a backup, you won't be able to roll back without losing all your data.
+:::
+
+## Choose your upgrade path
+
+- **From 1.x:** Follow the standard update steps below.
+- **From 0.9.x:** First complete the one-time [0.x to 1.0 migration](./from-0.x), then return here and follow the standard steps.
+- **From 0.8.x or older:** First update to 0.9.x using the [0.x update guide](/docs/0.x/Installation/updating), then complete the 0.x to 1.0 migration.
+
+The 0.x to 1.0 migration includes the ControlPanel-to-CtrlPanel rename and other one-time changes; don't skip those steps.
+
+## Steps required when upgrading from before 1.2.x
+
+The 1.2.x release refactored payment gateways. If you have not already completed this change:
+
+- Add a Webhook ID for PayPal and add the required events to your Stripe webhook. See the [payment configuration guide](../getting-started/basic-configuration#payment-configuration).
+- Double-check referral and partner rewards, email/Discord confirmation rewards, initial credits, product prices, vouchers, and coupons.
+
+Skip these steps if your installation is already on 1.2.x or you have already completed them.
+
+If you are upgrading an older installation, check whether `/var/www/ctrlpanel/public/installer` still exists. The 1.1.x installation instructions required removing this directory because of a reported vulnerability. If it remains, remove it:
+
+```bash
+rm -rf /var/www/ctrlpanel/public/installer
+```
+
+## Standard update
+
+### Enable maintenance mode
+
+```bash
+cd /var/www/ctrlpanel
+php artisan down
+```
+
+### Pull the new files
+
+```bash
+git stash
+git pull
+chmod -R 755 /var/www/ctrlpanel
+```
+
+### Update dependencies
+
+```bash
+COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --optimize-autoloader
+```
+
+### Update the database
+
+```bash
+php artisan migrate --seed --force
+```
+
+### Clear caches
+
+```bash
+php artisan cache:clear
+php artisan route:clear
+php artisan view:clear
+php artisan config:clear
+php artisan settings:clear-cache
+```
+
+If you are upgrading from before 1.2.x, complete the [1.2.x-specific steps](#steps-required-when-upgrading-from-before-12x) now.
+
+### Set permissions
+
+```bash
+# If using NGINX or Apache (not on CentOS):
+chown -R www-data:www-data /var/www/ctrlpanel/
+
+# If using NGINX on CentOS:
+chown -R nginx:nginx /var/www/ctrlpanel/
+
+# If using Apache on CentOS:
+chown -R apache:apache /var/www/ctrlpanel/
+```
+
+### Restart queue workers
+
+```bash
+php artisan queue:restart
+```
+
+### Disable maintenance mode
+
+```bash
+php artisan up
+```
+
+If you are upgrading from before 1.2.x, open **Settings**, go to the **User** tab, and click **Save** to rebuild the settings cache.
+
+## Disclaimer
+
+If you notice any bugs 🐛 or would like something to be improved or added, let us know by making a [GitHub Issue](https://github.com/CtrlPanel-gg/panel/issues/new/choose).<br /> **For any major security risk, create** [GitHub vulnerability report](https://github.com/Ctrlpanel-gg/panel/security/advisories/new). Avoid discussing vulnerabilities in public chats, and also do not create reports on public trackers!
