@@ -36,20 +36,15 @@ You can visit our demo panel [here](https://demo.ctrlpanel.gg)
 
 ## Compatibility
 
-<!-- Tool for creating tables: https://www.tablesgenerator.com/markdown_tables -->
+The table lists actively maintained LTS or long-term-supported releases. A checkmark means the release is tested and supported. Releases marked "Not tested" are not officially supported. End-of-life releases are not supported.
 
-| OS                      |  Version   |     Supported      | Notes             |
-| :---------------------- | :--------: | :----------------: | :---------------- |
-| **Debian**              |     11     |        :o:         | EOL (End-of-life) |
-|                         |     12     | :white_check_mark: |                   |
-|                         |     13     | :white_check_mark: |                   |
-| **Ubuntu**              |   20.04    |        :o:         | EOL (End-of-life) |
-|                         |   22.04    | :white_check_mark: |                   |
-|                         |   24.04    | :white_check_mark: |                   |
-| **RHEL-based systems¹** | :question: |     :question:     | Not tested        |
-| **Windows**             | :question: |     :question:     | Not tested        |
-
-_¹ RHEL, Rocky Linux, AlmaLinux, CentOS_
+| OS         | Version |     Status      | Notes      |
+| :--------- | :-----: | :-------------: | :--------- |
+| **Debian** |   12    | :white_check_mark: |            |
+|            |   13    | :white_check_mark: |            |
+| **Ubuntu** |  22.04  | :white_check_mark: |            |
+|            |  24.04  | :white_check_mark: |            |
+|            |  26.04  | :question:     | Not tested |
 
 ---
 

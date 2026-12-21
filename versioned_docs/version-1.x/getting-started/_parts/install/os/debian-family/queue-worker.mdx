@@ -1,0 +1,27 @@
+Create a systemd worker to keep the queue process running in the background. It handles emails and other background tasks.
+
+Create `/etc/systemd/system/ctrlpanel.service` with the following contents:
+
+```ini title="/etc/systemd/system/ctrlpanel.service"
+# Ctrlpanel Queue Worker File
+# ----------------------------------
+
+[Unit]
+Description=Ctrlpanel Queue Worker
+
+[Service]
+User=www-data
+Group=www-data
+Restart=always
+ExecStart=/usr/bin/php /var/www/ctrlpanel/artisan queue:work --sleep=3 --tries=3
+StartLimitBurst=0
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Enable the service and set it to start on boot:
+
+```bash
+sudo systemctl enable --now ctrlpanel.service
+```

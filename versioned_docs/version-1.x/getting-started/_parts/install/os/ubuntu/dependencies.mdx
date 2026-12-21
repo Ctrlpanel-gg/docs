@@ -1,0 +1,49 @@
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+<Tabs>
+  <TabItem value="ubuntu-2204" label="Ubuntu 22.04" default>
+    ```bash
+    # Add "add-apt-repository" command
+    apt -y install software-properties-common apt-transport-https ca-certificates gnupg
+
+    # Add additional repositories for PHP
+    LC_ALL=C.UTF-8 add-apt-repository -y ppa:ondrej/php
+
+    # Update repositories list
+    apt update -y
+
+    # Install dependencies
+    apt install -y php8.3 php8.3-{common,cli,gd,mysql,mbstring,bcmath,xml,fpm,curl,zip,intl,redis} mariadb-server nginx git redis-server
+
+    # Enable Redis on boot
+    systemctl enable --now redis-server
+    ```
+  </TabItem>
+  <TabItem value="ubuntu-2404" label="Ubuntu 24.04">
+    ```bash
+    # Update repositories list
+    apt update -y
+
+    # Install dependencies. Ubuntu 24.04 includes PHP 8.3 in its standard repositories.
+    apt install -y php8.3 php8.3-{common,cli,gd,mysql,mbstring,bcmath,xml,fpm,curl,zip,intl,redis} mariadb-server nginx git redis-server
+
+    # Enable Redis on boot
+    systemctl enable --now redis-server
+    ```
+  </TabItem>
+  <TabItem value="ubuntu-2604" label="Ubuntu 26.04 (untested)">
+    These commands match the Ubuntu 24.04 instructions. Ubuntu 26.04 has not been tested with CtrlPanel.
+
+    ```bash
+    # Update repositories list
+    apt update -y
+
+    # Install dependencies
+    apt install -y php8.3 php8.3-{common,cli,gd,mysql,mbstring,bcmath,xml,fpm,curl,zip,intl,redis} mariadb-server nginx git redis-server
+
+    # Enable Redis on boot
+    systemctl enable --now redis-server
+    ```
+  </TabItem>
+</Tabs>
