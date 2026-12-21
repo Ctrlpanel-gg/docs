@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # Updating within 1.x
 
-Use this guide to update an existing CtrlPanel 1.x installation to another 1.x release. It assumes the panel files are managed with Git.
+Use this guide to update an existing CtrlPanel 1.x installation to a stable release or to the development branch. It assumes the panel files are managed with Git.
 
 :::danger Back up before updating
 Back up the database, `.env` file, uploaded files, extensions, and any local code changes. Follow the [backup and restore guide](../guides/backup), and make sure you can access the backup before continuing.
@@ -14,7 +14,7 @@ The `snapshot:create` Artisan command is available from CtrlPanel 1.3.0. If you 
 
 ## Choose your update path
 
-- **From 1.x:** Follow the standard update steps below.
+- **From 1.x:** Follow the shared update procedure below. Stable installations use `main` by default. For development updates, use the [development update guide](../development/upgrade).
 - **From 0.9.x:** Complete the one-time [0.x to 1.0 migration](./from-0.x), then return here.
 - **From 0.8.x or older:** First update to 0.9.x using the [0.x update guide](/docs/0.x/Installation/updating), then complete the 0.x to 1.0 migration.
 
@@ -22,19 +22,32 @@ The 0.x to 1.0 migration includes the ControlPanel-to-CtrlPanel rename and other
 
 ## Before you start
 
-1. Read the [release notes](https://github.com/Ctrlpanel-gg/panel/releases) for the version you are installing and check for required manual steps.
-2. The standard installation tracks `main`, which contains the latest stable release. Confirm that `main` is checked out before a normal stable update. Only use another branch or tag if you intentionally want to run that version.
+1. For a stable release, read the [release notes](https://github.com/Ctrlpanel-gg/panel/releases) and check for required manual steps. For development, review recent changes and any instructions that accompany them.
+2. The standard installation tracks `main`, which contains the latest stable release. The `development` branch contains unreleased code and may be unstable. Use it only on a test or development installation, not production. See the [development update guide](../development/upgrade) for its additional cautions.
 3. Check for local changes:
 
    ```bash
    cd /var/www/ctrlpanel
-   git branch --show-current
    git status --short
    git stash push --include-untracked -m "before CtrlPanel update"
    ```
 
-   The branch command should report `main` for a standard installation. Stashing tracked and untracked changes can prevent conflicts during the pull, but understand what is included. This command temporarily removes untracked extensions from the working tree. Back up `.env` separately because ignored files are not included. A stash is not a backup.
+   Stashing tracked and untracked changes can prevent conflicts during the pull, but understand what is included. This command temporarily removes untracked extensions from the working tree. Back up `.env` separately because ignored files are not included. A stash is not a backup.
 4. If you use extensions, install versions compatible with the target panel release. When updating to 1.3.0 or later, extensions created for 1.2.0 may need changes. Review the [1.2.0 to 1.3.0 extension migration guide](../extensions/migration-1.2-to-1.3) before updating. Keep a copy of custom extension code and data migrations.
+5. After stashing local changes, confirm the branch for a stable update:
+
+   ```bash
+   git branch --show-current
+   ```
+
+   The standard installation uses `main`. If the command reports `main`, stay on that branch. If it reports another branch and you intend to update to stable, switch to `main` and verify the branch again:
+
+   ```bash
+   git switch main
+   git branch --show-current
+   ```
+
+   For development updates, follow the [development update guide](../development/upgrade) to select `development` instead.
 
 ## Required only when upgrading from before 1.2.x
 
@@ -45,9 +58,9 @@ The 1.2.x release refactored payment gateways. If you have not already completed
 
 Skip these steps if your installation is already on 1.2.x or you have completed them previously.
 
-## Standard update
+## Update procedure
 
-Run the following steps from the panel directory. Keep the application in maintenance mode until the update and checks are complete.
+Run the following steps from the panel directory for either branch. Keep the application in maintenance mode until the update and checks are complete.
 
 ### 1. Enable maintenance mode
 
@@ -56,9 +69,9 @@ cd /var/www/ctrlpanel
 php artisan down
 ```
 
-### 2. Pull the latest stable release
+### 2. Pull the selected branch
 
-This updates the branch currently checked out. The standard installation uses `main`, which tracks the latest stable release. Do not switch to a development branch for a stable update.
+This pulls the latest changes from the branch selected before the update. For stable releases, the branch should be `main`. Development updates should use `development`.
 
 ```bash
 git pull --ff-only

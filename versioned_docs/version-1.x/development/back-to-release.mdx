@@ -2,29 +2,16 @@
 sidebar_position: 3
 ---
 
-# Rolling back to the release version
+# Returning to the stable release
 
-Unfortunately, it highly depends on the situation.
+:::warning
+Switching from `development` to `main` does not undo database migrations or other data changes made by development code. Keep a complete backup before testing development builds.
+:::
 
-If you just installed the **development** version, have a database backup, and want to roll back do this:
+## Update to the current stable release
 
-```bash
-git checkout main
-git pull
-```
+Follow the [1.x update guide](../updating/from-1.x) and select `main` as the target branch. It includes the shared dependency, migration, cache, and permission steps.
 
-Next, follow the instructions for [restoring](/docs/guides/backup?db-state=existing#how-to-restore-database-backup) your database backup.
+## Restore a previous stable state
 
----
-
-If a stable release is available and you're on development but behind, run:
-```bash
-git checkout main
-git pull
-```
-
-and follow the default upgrade guide
-
-## Still need help?
-
-Reach out to us on [our Discord](https://discord.gg/ctrlpanel-gg-787829714483019826) server in the support channel! We'll do our best to help you.
+If you need to undo development changes, restore a complete backup from before the development update. Follow the [backup and restore guide](/docs/guides/backup?db-state=existing#how-to-restore-database-backup). Do not assume that changing branches alone restores the database or files.
