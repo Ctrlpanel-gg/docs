@@ -1,142 +1,108 @@
 ---
 sidebar_position: 2
-toc_max_heading_level: 4
+toc_max_heading_level: 3
 ---
 
 # Basic Configuration
 
-We'll cover the basics of configuring CtrlPanel. Where to get what, and how to configure it. We'll also include a minimal debug checklist for common issues.
+Configure these integrations after installing CtrlPanel. Each section lists the information you need from the relevant provider and where to enter it in CtrlPanel.
 
-## Images and icons
+## Branding
 
-- **Favicon:** must be in 64x64 ico format  
-  Displayed in the browser's address bar as a small icon representing your site
-- **Icon:** 1:1 aspect ratio recommended  
-  Displayed in your site's SEO and embed previews, as well as in the top-right corner next to the name
-- **Login-page Logo**  
-  Displayed above the login form of your panel
+| Asset | Recommendation | Where it appears |
+| --- | --- | --- |
+| Favicon | 64 x 64 `.ico` file | Browser tab and address bar |
+| Icon | Square image with a 1:1 aspect ratio | SEO previews, embeds, and beside the panel name |
+| Login page logo | Use your panel's logo | Above the login form |
 
 :::info
-Updating the images may take some time. To speed up this, clear your browser cache and Cloudflare cache if you're using it.
+Image changes may take time to appear. Clear your browser cache and, if enabled, your Cloudflare cache.
 :::
 
-## reCAPTCHA
+## CAPTCHA
 
-CtrlPanel lets you choose between three CAPTCHA options: reCAPTCHA v2, reCAPTCHA v3, and Cloudflare Turnstile. Be careful when selecting the version and entering the keys, otherwise, you may have to disable CAPTCHA manually to regain access.
+CtrlPanel supports reCAPTCHA v2, reCAPTCHA v3, and Cloudflare Turnstile. Create keys for the correct product and enter the matching site key and secret key in CtrlPanel. Incorrect keys or a mismatched CAPTCHA type can prevent users from completing verification.
 
-### reCAPTCHA v2 ("I'm not a robot" Checkbox)
+### reCAPTCHA v2 checkbox
 
-The classic CAPTCHA that asks users to check a box and solve image challenges.  
-To get reCAPTCHA v2 keys, go to the reCAPTCHA [admin creation page](https://www.google.com/recaptcha/admin/create), fill in the required details, and select `Challenge (v2)` with the `"I(')m not a robot" Checkbox` option.
-Once done, you'll see your `site key` and `secret key`. Copy both and enter them in your CtrlPanel settings.
+This option asks users to check a box and may show image challenges. On the [reCAPTCHA admin page](https://www.google.com/recaptcha/admin/create), create a site and select `Challenge (v2)` with the `"I'm not a robot" Checkbox` option. Copy its site key and secret key into CtrlPanel.
 
 ### reCAPTCHA v3
 
-An invisible CAPTCHA that evaluates users using a score based on their behavior on the page.  
-The process for obtaining the keys is the same as for reCAPTCHA v2, but you need to select the `Score based (v3)` option instead.
+This option evaluates activity in the background and assigns a score. Create a site on the [reCAPTCHA admin page](https://www.google.com/recaptcha/admin/create), select `Score based (v3)`, then copy its site key and secret key into CtrlPanel.
 
 ### Cloudflare Turnstile
 
-Cloudflare's alternative to reCAPTCHA.  
-Follow the official instructions on the [Cloudflare website](https://developers.cloudflare.com/turnstile/get-started/#new-sites) to obtain your `site key` and `secret key`.
+Follow Cloudflare's [Turnstile setup guide](https://developers.cloudflare.com/turnstile/get-started/#new-sites) to create a widget and get its site key and secret key.
 
-## SMTP Configuration
+## Email delivery
 
-In order for your panel to send email verification messages to users, you'll need to configure an SMTP server.  
-To do that, start by choosing an SMTP provider - you can find plenty with a quick Google search. Once you set up your domain and/or mailbox, you'll need to fill in the following details:
+Configure an SMTP provider so CtrlPanel can send email verification messages and other mail. Create a mailbox or sending domain with your provider, then enter the provider's SMTP details in CtrlPanel.
 
-- **Mail Host:** Depends on your provider. Check their documentation.
-- **Mail Port:** Most commonly `465` for SSL, `587` for (START)TLS. Refer to your provider's docs.
-- **Mail Username:** Usually your email address, but some providers use a generated name.
-- **Mail Password:** The account password. Some providers require an application-specific key instead.
-- **Mail Encryption:** As mentioned above, this depends on your provider's mail server settings. Refer to their documentation.
-- **Mail From Address:** Almost always the email that will be used to send messages.
-- **Mail From Name:** The name that will appear to your clients in their email client.
+| Setting | What to enter |
+| --- | --- |
+| Mail Host | The SMTP hostname from your provider |
+| Mail Port | Use the port specified by your provider. Common values are `465` for SSL and `587` for STARTTLS |
+| Mail Username | Usually your email address, though some providers use a generated username |
+| Mail Password | Your mailbox password or an application-specific password |
+| Mail Encryption | The encryption method required by your provider |
+| Mail From Address | The address that will send panel messages |
+| Mail From Name | The sender name recipients will see |
 
-## Discord
+Check your provider's documentation for the exact hostname, port, and encryption settings.
 
-Allows you to configure Discord verification. After completing it, the user can be automatically added to your Discord server. The bot is also used to assign a verified role and a client role.
+## Discord verification
 
-1. Go to https://discord.com/developers/applications and create a new application. You need to obtain the `bot token`, `application ID`, and `application secret`.
-2. Then go to the **OAuth2** tab and add redirect URL like `https://your.ctrlpanel.url/auth/callback`.
-3. Don’t forget to invite the bot to your server in advance so it can assign roles and add users.  
-   To do that, open the following link in your browser: `https://discord.com/api/oauth2/authorize?client_id=<CLIENT_ID_HERE>&permissions=8&scope=bot`. Make sure to replace `<CLIENT_ID_HERE>` with your bot's ID you got earlier.
+Discord verification can automatically add verified users to your server and assign them roles.
+
+1. Create an application in the [Discord Developer Portal](https://discord.com/developers/applications).
+2. Record the bot token, application ID, and application secret for the corresponding CtrlPanel fields.
+3. In the application's **OAuth2** settings, add this redirect URL, replacing the example domain with your panel URL: `https://your.ctrlpanel.url/auth/callback`.
+4. Invite the bot to your server so it can add users and assign roles. Replace `<CLIENT_ID_HERE>` with your application ID and open this URL: `https://discord.com/api/oauth2/authorize?client_id=<CLIENT_ID_HERE>&permissions=8&scope=bot`.
+
+The invite link requests the Administrator permission. Review the requested permissions before inviting the bot.
 
 ## Payment Configuration
 
-:::danger
-Creating a hosting is a serious responsibility, including **legal liability** - it requires solid knowledge of **network infrastructure**, **Linux systems**, and related technologies.
-If you don't know what you're doing, **don't do it**.
-
-We also reserve the right to deny you support on our Discord server if you lack at least basic technical knowledge or understanding of what you're doing.
+:::warning
+Test payment gateway settings in the provider's sandbox before accepting live payments. Keep API keys and webhook secrets private.
 :::
 
-To accept payments, you need to set up one of the available payment gateways or write an addon for required one yourself.
+To accept payments, configure one of the supported gateways. For a provider that is not listed here, develop or install a compatible extension.
 
 ### PayPal
 
-To accept live payments through PayPal, you need a business account. Personal accounts only support Sandbox payments.
+Live payments require a PayPal business account. Personal accounts can only use Sandbox.
 
-#### Live payments
+1. Open the [PayPal Developer Portal](https://developer.paypal.com/dashboard/applications/).
+2. Select **Live** or **Sandbox** in the top-left environment selector, then create an app.
+3. Copy the app's `Client ID` and `Secret` into the matching CtrlPanel settings.
+4. In the app's **Webhooks** section, add this URL, replacing the example domain with your panel URL: `https://your.ctrlpanel.url/payment/PayPalWebhook`.
+5. Select **All Events**, or select these events:
+   - Checkout: Checkout order approved
+   - Payments & Payouts: Payment capture completed
+   - Payments & Payouts: Payment capture pending
+   - Payments & Payouts: Payment capture denied
+   - Payments & Payouts: Payment capture declined
+   - Payments & Payouts: Payment capture refunded
+   - Payments & Payouts: Payment capture reversed
+6. Copy the `Webhook ID` into the matching CtrlPanel setting.
 
-1. Go to [Paypal Developer Portal](https://developer.paypal.com/dashboard/applications/).
-2. Select **Live** in the top left corner.
-3. Click **Create App** button.
-4. Copy your `Client ID` and `Secret key`.
-5. Scroll down to "Webhooks" section.
-6. Click **Add Webhook** button.
-7. Set webhook URL to `https://your.ctrlpanel.url/payment/PayPalWebhook` and event types to **All Events**, or if you want fine-grained permissions:
-    - Checkout -> Checkout order approved
-    - Payments & Payouts -> Payment capture completed
-    - Payments & Payouts -> Payment capture pending
-    - Payments & Payouts -> Payment capture denied
-    - Payments & Payouts -> Payment capture declined
-    - Payments & Payouts -> Payment capture refunded
-    - Payments & Payouts -> Payment capture reversed
-8. Copy your `Webhook ID`
-9. Paste the copied data into the corresponding fields in the CtrlPanel settings.
+#### Sandbox testing
 
-#### Sandbox payments
-
-1. Go to [Paypal Developer Portal](https://developer.paypal.com/dashboard/applications/).
-2. Select **Sandboox** in the top left corner.
-3. Click **Create App** button.
-4. Copy your `Client ID` and `Secret key`.
-5. Scroll down to "Webhooks" section.
-6. Click **Add Webhook** button.
-7. Set webhook URL to `https://your.ctrlpanel.url/payment/PayPalWebhook` and event types to **All Events**, or if you want fine-grained permissions:
-    - Checkout -> Checkout order approved
-    - Payments & Payouts -> Payment capture completed
-    - Payments & Payouts -> Payment capture pending
-    - Payments & Payouts -> Payment capture denied
-    - Payments & Payouts -> Payment capture declined
-    - Payments & Payouts -> Payment capture refunded
-    - Payments & Payouts -> Payment capture reversed
-8. Copy your `Webhook ID`
-9. Paste the copied data into the corresponding fields in the CtrlPanel settings.
-
-Now, go to your CtrlPanel root directory (`/var/www/ctrlpanel/`) and open your `.env` file. Find `APP_ENV` variable, and change it from `production` to `local`.  
-You can now make test payments using PayPal Sandbox account.
+Create the app and webhook in the **Sandbox** environment, then use its credentials to test payments. For a local test instance, set `APP_ENV=local` in its `.env` file. Do not change `APP_ENV` on a live installation.
 
 ### Stripe
 
-To use Stripe as your payment gateway, you first have to setup a "company" on Stripe's dashboard which you can find [here](https://dashboard.stripe.com/account/onboarding/business-structure)
+1. Complete Stripe's [business onboarding](https://dashboard.stripe.com/account/onboarding/business-structure).
+2. In the Stripe Dashboard, open **Developers** and **API keys**. Copy the `Secret key` into the matching CtrlPanel setting.
+3. Open **Webhooks** and add this endpoint, replacing the example domain with your panel URL: `https://your.ctrlpanel.url/payment/StripeWebhooks`.
+4. Subscribe to `payment_intent.succeeded`, `payment_intent.processing`, and `payment_intent.payment_failed`.
+5. Copy the endpoint secret from the webhook details into the matching CtrlPanel setting.
 
-To setup Stripe, go to the Developer page and click on API Keys. You only need the Secret key in order to use Stripe as your payment gateway. Once you have the secret key go to your Ctrlpanel setup and paste the secret into the `Secret Key` section.
-
-Now, you will need to setup a Stripe Webhook in order to accept payments that are not 100% instantly confirmed by stripe (Klarna, Bank-Transfer etc.).  
-To do so, click on Webhooks and add an endpoint.  
-The endpoint route would look something like this: `https://your.ctrlpanel.url/payment/StripeWebhooks`. Change the `your.ctrlpanel.url` to your Ctrlpanel setup link.  
-Choose the `payment_intent.succeeded`, `payment_intent.processing` and `payment_intent.payment_failed` events to be sent to your WebhookRoute.  
-After the webhook creation, you need to get the endpoint secret and copy paste it to your Ctrlpanel payment settings. The endpoint secret can be found in the Webhook Overview page.
-
-Just like Paypal, you can change it from Live to Sandbox and vice-versa in case you want to test to make sure that your payments are working correctly.
+For testing, use Stripe's test mode and its matching test keys and webhook secret. Keep live and test credentials separate.
 
 ### MercadoPago
-
-:::info
-Mercado Pago payment gateway support is available starting with CtrlPanel 1.2.0.
-:::
 
 This section explains how to get the **Access Token** and **Webhook Secret** you need to integrate Mercado Pago as your payment gateway.
 
@@ -145,17 +111,17 @@ This section explains how to get the **Access Token** and **Webhook Secret** you
 - A Mercado Pago account (active)
 - Access to the email linked to your account
 
-#### Step 1 – Access the Developers Portal
+#### Step 1 - Open the Developers Portal
 
 1. Go to [https://developers.mercadolibre.com/](https://developers.mercadolibre.com/)
 2. Pick your **country** from the dropdown.
 3. Log in with your Mercado Pago credentials.
 
 :::warning
-Make sure you choose the correct country – credentials are **country-specific**.
+Choose the correct country because credentials are country-specific.
 :::
 
-#### Step 2 – Create a New Application
+#### Step 2 - Create an Application
 
 1. Navigate to [https://www.mercadopago.com/developers/panel/app](https://www.mercadopago.com/developers/panel/app)
 2. Click **"Create application"**.
@@ -163,7 +129,7 @@ Make sure you choose the correct country – credentials are **country-specific*
 4. For **Integration type**, select **"Online Payments"**.
 5. For **Business model**, choose **"Own development"**.
 
-#### Step 3 – Configure Your Application
+#### Step 3 - Configure the Application
 
 1. In **"Your store URL"**, enter the link to your dashboard or website (recommended but optional).
 2. Choose **"Checkout API"** as the payment method.
@@ -173,16 +139,16 @@ Make sure you choose the correct country – credentials are **country-specific*
 Even though the store URL is optional, it helps with tracking and validation.
 :::
 
-#### Step 4 – Finalise Creation
+#### Step 4 - Finish Creating the Application
 
 1. Accept the terms and conditions.
 2. Solve the CAPTCHA.
 3. Click **"Continue"**.
 
-#### Step 5 – Activate Production Credentials
+#### Step 5 - Activate Production Credentials
 
 1. Inside your new app, go to the **"Production Credentials"** section.
-2. Pick your **business sector** – we recommend **"IT Services"** if it fits.
+2. Pick a **business sector** that describes your business. **IT Services** may fit.
 3. Authorise and solve the CAPTCHA again.
 4. Click **"Activate credentials"**.
 
@@ -190,14 +156,12 @@ Even though the store URL is optional, it helps with tracking and validation.
 Once activated, your **Access Token** and **Public Key** will be shown here.
 :::
 
-#### Step 6 – Set Up Your Webhook URL
+#### Step 6 - Configure the Webhook URL
 
 1. In the same app panel, go to **"Webhooks"**.
 2. Click **"Configure notifications"**.
 3. Turn on **"Production mode"**.
-4. In the **"URL"** field, enter the full webhook URL that Mercado Pago will call. This must be:  
-   `https://cpgg.url/payment/MercadoPagoWebhook`  
-   (replace `cpgg.url` with your actual CtrlPanel domain).
+4. In the **URL** field, enter `https://your.ctrlpanel.url/payment/MercadoPagoWebhook`, replacing the example domain with your CtrlPanel domain.
 5. Tick the following events:
    - ✅ **Order (Mercado Pago)**
    - ✅ **Payments (legacy)**
@@ -205,7 +169,7 @@ Once activated, your **Access Token** and **Public Key** will be shown here.
 6. Click **"Save configuration"**.
 
 :::tip
-After saving, you will get your **Webhook Secret** – keep it secure and never expose it publicly.
+After saving, copy your **Webhook Secret** and keep it private.
 :::
 
 #### Credentials Summary
