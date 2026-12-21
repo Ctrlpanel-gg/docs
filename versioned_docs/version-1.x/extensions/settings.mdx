@@ -1,0 +1,349 @@
+---
+sidebar_position: 3
+---
+
+# Extension settings
+
+An extension settings page has two parts. A Spatie `Settings` class defines the stored values and their types. Its `getOptionInputData()` method describes how those values appear in the admin settings form. Extension settings appear under the collapsible **Extension Settings** group in the admin menu.
+
+:::info Since 1.3.0
+Settings classes inside extensions are discovered automatically when they follow the extension naming convention. Put the `{Name}Settings` class beside `{Name}Extension` in the same namespace.
+:::
+
+## Define a settings class
+
+Extend `Spatie\LaravelSettings\Settings`, give the class a unique `group()`, and declare each stored value as a public typed property. Choose defaults that match the initial values in your settings migration.
+
+```php
+<?php
+
+namespace App\Extensions\Monitoring\Status;
+
+use Spatie\LaravelSettings\Settings;
+
+class StatusSettings extends Settings
+{
+    public bool $enabled = false;
+    public string $mode = 'test';
+    public ?string $api_token = null;
+    public int $timeout = 30;
+    public string $timeout_unit = 'seconds';
+    public ?string $notice = null;
+
+    public static function group(): string
+    {
+        return 'monitoring_status';
+    }
+}
+```
+
+The extension loader discovers `StatusSettings` because it shares a namespace and base name with `StatusExtension`. The category name shown in the admin settings page comes from the settings class name, with the `Settings` suffix removed. Keep settings class names and group names unique across your extensions.
+
+The page checks `settings.{category}.read` for viewing and `settings.{category}.write` for saving. `{category}` is the lower-case settings class name without the `Settings` suffix. For `StatusSettings`, the permissions are `settings.status.read` and `settings.status.write`. Add them to `getPermissions()` on the main extension class, then run `php artisan permissions:sync` so they can be assigned to roles.
+
+Create a settings migration in the extension's `database/migrations` directory. Add an initial value for each property. Use `addEncrypted()` for values that the settings class marks as encrypted.
+
+```php
+<?php
+
+use Spatie\LaravelSettings\Migrations\SettingsMigration;
+
+return new class extends SettingsMigration
+{
+    public function up(): void
+    {
+        $this->migrator->add('monitoring_status.enabled', false);
+        $this->migrator->add('monitoring_status.mode', 'test');
+        $this->migrator->addEncrypted('monitoring_status.api_token', null);
+        $this->migrator->add('monitoring_status.timeout', 30);
+        $this->migrator->add('monitoring_status.timeout_unit', 'seconds');
+        $this->migrator->add('monitoring_status.notice', null);
+    }
+
+    public function down(): void
+    {
+        $this->migrator->delete('monitoring_status.enabled');
+        $this->migrator->delete('monitoring_status.mode');
+        $this->migrator->delete('monitoring_status.api_token');
+        $this->migrator->delete('monitoring_status.timeout');
+        $this->migrator->delete('monitoring_status.timeout_unit');
+        $this->migrator->delete('monitoring_status.notice');
+    }
+};
+```
+
+The settings library stores these values in its configured repository. CtrlPanel uses the database repository by default. Keep the migration filename stable after it has run, and add a new migration when you add settings to a released extension.
+
+## Describe the admin form
+
+Add a public static `getOptionInputData(): array` method to the settings class. This method controls labels, help text, field types, grouping, and presentation. It does not define or persist the settings properties themselves.
+
+```php
+public static function getOptionInputData(): array
+{
+    return [
+        'category_icon' => 'fas fa-heartbeat',
+        'position' => 20,
+        'category_description' => 'Configure the status integration',
+        'sections' => [
+            'general' => [
+                'label' => 'General',
+                'description' => 'Enable the integration and choose its mode',
+            ],
+            'connection' => [
+                'label' => 'Connection',
+                'description' => 'Credentials used to contact the service',
+            ],
+            'advanced' => [
+                'label' => 'Advanced',
+                'description' => 'Timeout and display options',
+            ],
+        ],
+        'enabled' => [
+            'type' => 'boolean',
+            'label' => 'Enabled',
+            'description' => 'Enable status checks',
+            'section' => 'general',
+        ],
+        'mode' => [
+            'type' => 'select',
+            'label' => 'Mode',
+            'options' => [
+                'test' => 'Test',
+                'live' => 'Live',
+            ],
+            'section' => 'general',
+        ],
+        'api_token' => [
+            'type' => 'secret',
+            'label' => 'API Token',
+            'description' => 'Token used to authenticate with the service',
+            'section' => 'connection',
+            'visible_when' => [
+                'mode' => 'live',
+            ],
+        ],
+        'timeout' => [
+            'type' => 'number',
+            'label' => 'Timeout',
+            'step' => '1',
+            'section' => 'advanced',
+            'suffix' => [
+                'depends_on' => 'timeout_unit',
+                'map' => [
+                    'seconds' => 'sec',
+                    'minutes' => 'min',
+                ],
+            ],
+        ],
+        'timeout_unit' => [
+            'type' => 'select',
+            'label' => 'Timeout Unit',
+            'options' => [
+                'seconds' => 'Seconds',
+                'minutes' => 'Minutes',
+            ],
+            'section' => 'advanced',
+        ],
+        'notice' => [
+            'type' => 'textarea',
+            'label' => 'Notice',
+            'description' => 'Optional message shown on the status page',
+            'section' => 'advanced',
+        ],
+    ];
+}
+```
+
+Each field key must match a public property in the settings class. A field without metadata defaults to a text input with a humanized label. The main exceptions are metadata-only `button` definitions and the page-level keys described below.
+
+## Page categories and sections
+
+The settings page name comes from the class name. These top-level keys customize its appearance:
+
+| Key | Purpose | Default |
+| --- | --- | --- |
+| `category_icon` | Font Awesome class used for the settings page icon | `fas fa-cog` |
+| `position` | Numeric ordering of the page, with lower values shown first | `99` |
+| `category_description` | Description for the default section containing fields without a `section` key | Empty |
+| `sections` | Map of section identifiers to section labels and descriptions | No named sections |
+
+Define `sections` as a map. Use the section identifier in each field's `section` value:
+
+```php
+'sections' => [
+    'credentials' => [
+        'label' => 'Credentials',
+        'description' => 'Provider credentials',
+    ],
+],
+'api_token' => [
+    'type' => 'secret',
+    'label' => 'API Token',
+    'section' => 'credentials',
+],
+```
+
+Fields without a `section` are placed in a leading section named after the settings page. Named sections appear in the order the form first encounters a field assigned to each one. Defined sections without fields appear after the populated sections, so omit unused section definitions.
+
+## Field metadata
+
+Each entry in `getOptionInputData()` uses the setting property name as its key. These are the field definition keys understood by the current settings form:
+
+| Key | Applies to | Purpose |
+| --- | --- | --- |
+| `type` | All fields | Chooses the form control. Defaults to `string` |
+| `label` | All fields | Visible field label. Defaults to a title-cased version of the property name |
+| `description` | All fields | Optional help text shown in a popover |
+| `section` | All fields | Section identifier from the top-level `sections` map |
+| `options` | `select`, `multiselect` | The selectable values and labels |
+| `identifier` | `select` | Set to `display` to use each option label as its submitted value. Other values use the option key |
+| `step` | `number` | HTML number step, which defaults to `1` |
+| `mustBeConverted` | `number` | Converts a currency or credit amount between display units and internal thousandths |
+| `visible_when` | All fields | Shows the field only when another select has a matching value |
+| `suffix` | `number` | Shows text mapped from another select value |
+| `text` | `button` | Button text. Defaults to the field label |
+| `route` | `button` | Named route submitted to with a POST request |
+| `icon` | `button` | Optional Font Awesome icon class |
+| `permission` | `button` | Optional permission required to display the button |
+
+## Field types
+
+The `type` value selects the admin form control. It does not replace the PHP property type or server-side validation.
+
+| Type | Form control | Notes |
+| --- | --- | --- |
+| `string` | Single-line text input | Default type when omitted |
+| `secret` | Masked text input | Displays a partial mask and disables autocomplete and spellcheck |
+| `password` | Password input | Displays a full mask |
+| `boolean` | Checkbox | Declare the settings property as `bool` |
+| `number` | Number input | Use an `int` for prices and monetary amounts. A `float` property may suit non-monetary settings. Supports `step`, `suffix`, and `mustBeConverted` |
+| `select` | Single-choice dropdown | Define `options` as `value => label` |
+| `multiselect` | Multiple-choice dropdown | See the current limitation below |
+| `textarea` | Rich text area | The panel enhances these fields with TinyMCE |
+| `button` | Action button | Defines a route action and does not need a settings property |
+
+### Text, secrets, and passwords
+
+The `string` type renders a normal text input. Use `secret` for credentials that should be masked in the form. It shows a partial mask, while `password` hides the full value. If either masked field is submitted unchanged or left blank, the settings controller keeps the stored value.
+
+Masking is not encryption. To encrypt sensitive settings at rest, list the matching property names in `encrypted()` and initialize them with `addEncrypted()` in the settings migration:
+
+```php
+public static function encrypted(): array
+{
+    return ['api_token'];
+}
+```
+
+### Numbers and currency conversion
+
+The `number` type accepts an optional HTML `step` value, such as `'0.01'` for decimal input. Add Laravel validation rules for bounds and precision. The form does not currently render `min` or `max` metadata.
+
+Set `mustBeConverted` to `true` only for credit or currency amounts stored internally in thousandths. CtrlPanel converts the displayed amount on save and converts it back for the form. Keep the stored amount as an integer and use integer arithmetic for price logic. Do not use this option for ordinary numbers, percentages, counts, or durations.
+
+### Select and multiselect
+
+For `select`, define `options` as a map of stored values to labels. The stored value is the map key by default. Setting `identifier` to `'display'` instead stores the label text. Option labels are passed through Laravel's translation helper.
+
+The current `multiselect` form takes a list of option values and submits the selection as an array, but the settings update handler only converts that array to a comma-separated string for the property named `available`. The selection display also expects a string value. This control is used for the built-in available-locales setting and is not a general array setting control. For other multiselect settings, use a custom form and save handler or another representation that your extension explicitly supports.
+
+### Text areas
+
+The panel enhances `textarea` controls with TinyMCE, including basic link and image tools. A text area can therefore contain HTML. Escape stored content when rendering it. If you intentionally render HTML, sanitize it in your extension before output.
+
+## Conditional fields and suffixes
+
+Use `visible_when` to show a field when another select has a specified value. Its value is a map of controlling field names to an expected value or list of expected values:
+
+```php
+'api_token' => [
+    'type' => 'secret',
+    'visible_when' => [
+        'mode' => ['live', 'custom'],
+    ],
+],
+```
+
+The current form applies this behavior in the browser. It looks up the controlling field by its HTML ID, which is currently assigned to select controls. Use a `select` as the dependency. Visibility is not authorization or validation. The hidden field may still be submitted. Validate the value on the server even when the field is hidden.
+
+Use `suffix` on a `number` field to display a suffix based on a select value:
+
+```php
+'suffix' => [
+    'depends_on' => 'timeout_unit',
+    'map' => [
+        'seconds' => 'sec',
+        'minutes' => 'min',
+    ],
+],
+```
+
+`depends_on` is the controlling field key. `map` maps its selected values to suffix text. The form updates the suffix when the select changes.
+
+## Buttons
+
+A `button` definition creates an action inside the settings form. It does not correspond to a settings property:
+
+```php
+'test_connection' => [
+    'type' => 'button',
+    'label' => 'Test Connection',
+    'text' => 'Run test',
+    'description' => 'Check the configured credentials',
+    'section' => 'connection',
+    'route' => 'admin.status.testConnection',
+    'icon' => 'fas fa-plug',
+    'permission' => 'settings.status.write',
+],
+```
+
+`text` is optional and falls back to `label`. `icon`, `description`, `section`, and `permission` are optional. The button submits a POST request to the named `route`. The permission only controls whether the button is shown. Protect the route itself with authorization and validate any submitted values.
+
+## Validation and property types
+
+Implement `getValidations()` to return Laravel validation rules for submitted settings. Without this method, the settings controller applies no validation rules. Form metadata such as `type`, `step`, `visible_when`, and `suffix` does not validate the data.
+
+Match the form type to the declared PHP type. In particular, checkbox saving is based on whether the settings property is typed as `bool`. Declare the property as `bool` and set its form type to `boolean`. Use nullable types for values that may be empty, and define the corresponding validation rules.
+
+For example, `sometimes|boolean` allows an unchecked checkbox to be absent from the request. Add explicit rules for allowed select values and numeric bounds:
+
+```php
+public static function getValidations(): array
+{
+    return [
+        'enabled' => 'sometimes|boolean',
+        'mode' => 'required|in:test,live',
+        'api_token' => 'nullable|string|max:255',
+        'timeout' => 'required|integer|min:1|max:3600',
+        'timeout_unit' => 'required|in:seconds,minutes',
+        'notice' => 'nullable|string|max:2000',
+    ];
+}
+```
+
+The renderer only consumes the metadata documented on this page. Keys such as `placeholder`, `min`, `max`, or `required` do not automatically become HTML attributes. Add server-side validation or implement a custom form when you need behavior beyond these controls.
+
+## Artisan commands
+
+The settings commands also discover extension settings classes:
+
+```bash
+php artisan settings:list
+php artisan settings:list StatusSettings
+php artisan settings:get StatusSettings enabled
+php artisan settings:set StatusSettings enabled true
+```
+
+Use the fully qualified class name instead of a short name if more than one settings class has the same name. `settings:list` masks values marked as encrypted or declared as `secret` or `password`. `settings:get` prints the actual value, including decrypted secrets, so use it only in a trusted terminal. `settings:set` converts the input to the declared PHP property type. Use JSON for array values and the literal `null` for nullable properties. The command does not run `getValidations()`.
+
+## Existing settings to study
+
+These panel settings show the form features in use:
+
+- [GeneralSettings](https://github.com/Ctrlpanel-gg/panel/blob/development/app/Settings/GeneralSettings.php) shows page metadata, sections, selects, booleans, numbers, and text areas.
+- [LocaleSettings](https://github.com/Ctrlpanel-gg/panel/blob/development/app/Settings/LocaleSettings.php) shows multiselect behavior and the `identifier` option.
+- [MailSettings](https://github.com/Ctrlpanel-gg/panel/blob/development/app/Settings/MailSettings.php) shows the button field.
+- [UserSettings](https://github.com/Ctrlpanel-gg/panel/blob/development/app/Settings/UserSettings.php) shows number conversion for credit values.
+- [GatewayFeeSettings](https://github.com/Ctrlpanel-gg/panel/blob/development/app/Classes/GatewayFeeSettings.php) shows conditional fields and dynamic number suffixes.
+- [MercadoPagoSettings](https://github.com/Ctrlpanel-gg/panel/blob/development/app/Extensions/PaymentGateways/MercadoPago/MercadoPagoSettings.php) shows encrypted secrets.

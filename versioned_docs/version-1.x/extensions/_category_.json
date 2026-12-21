@@ -1,0 +1,10 @@
+{
+  "position": 5,
+  "label": "Extensions",
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "title": "Extension development",
+    "description": "Build generic extensions, payment gateways, and two-factor authentication methods for CtrlPanel."
+  }
+}

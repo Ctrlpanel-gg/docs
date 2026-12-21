@@ -1,0 +1,137 @@
+---
+sidebar_position: 2
+---
+
+# Generic extensions
+
+Use a generic extension for panel functionality that is not a payment gateway or a two-factor method: custom pages, integrations, scheduled maintenance, or other features. Unlike payment gateways and two-factor methods, a generic extension does not need a reserved namespace directory. Choose a valid PHP namespace segment that describes what the extension does (for example, `Monitoring`) or identifies you as its author (for example, your nickname). `Generic` is only an example name used in the examples repository.
+
+:::info Since 1.3.0
+Generic extensions can declare sidebar pages, permissions, middleware, and schedules. The panel also discovers their routes, migrations, seeders, views, translations, and Artisan commands by directory convention.
+:::
+
+## Main class
+
+Create `app/Extensions/{Namespace}/{Name}/{Name}Extension.php`. The namespace directory can be any valid PHP namespace segment. The extension directory, namespace, and class name must match. The class must extend `AbstractExtension`, and `getConfig()` is required. For example, a `Status` extension in a `Monitoring` namespace lives at `app/Extensions/Monitoring/Status/StatusExtension.php`:
+
+```php
+<?php
+
+namespace App\Extensions\Monitoring\Status;
+
+use App\Classes\AbstractExtension;
+
+class StatusExtension extends AbstractExtension
+{
+    public static function getConfig(): array
+    {
+        return [
+            'name' => 'Status',
+            'RoutesIgnoreCsrf' => [],
+        ];
+    }
+}
+```
+
+Use `getConfig()` for the extension name and, only when necessary, webhook routes that must bypass CSRF verification. The only accepted route prefixes are `payment/` and `extensions/`. Do not exempt ordinary browser routes. Authenticate provider callbacks independently with the provider's signature or a strong secret.
+
+## Sidebar pages and permissions
+
+Declare sidebar pages with `getSidebarPages()`. Each entry needs a title and a valid route name or URL. `area` is `user` or `admin`. The permissions list controls link visibility, and multiple permissions mean the user needs **any one** of them:
+
+```php
+public static function getSidebarPages(): array
+{
+    return [
+        [
+            'title' => 'Status',
+            'icon' => 'fas fa-heartbeat',
+            'route' => 'status.index',
+            'area' => 'user',
+            'permissions' => ['status.view'],
+            'order' => 100,
+        ],
+    ];
+}
+
+public static function getPermissions(): array
+{
+    return [
+        'View Status Page' => 'status.view',
+    ];
+}
+```
+
+The permission map uses the readable label as the key and permission name as the value. Run `php artisan permissions:sync` after adding or changing permissions. It creates missing permissions without changing existing role assignments. Use `php artisan permissions:cleanup --dry-run` to review permissions no longer provided by the core or any installed extension. Cleanup without `--dry-run` permanently deletes those permissions and detaches them from roles. Only run it after reviewing the output and confirming all extensions are present.
+
+Sidebar visibility does not protect a URL. Check the same permission in the controller or policy:
+
+```php
+abort_unless($request->user()->can('status.view'), 403);
+```
+
+## Routes and controllers
+
+Put web routes in `routes/web.php`. The provider loads this file without adding middleware, so define the middleware your routes need:
+
+```php
+use App\Extensions\Monitoring\Status\Http\Controllers\StatusController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(['web', 'auth'])->group(function () {
+    Route::get('/status', [StatusController::class, 'index'])
+        ->name('status.index');
+});
+```
+
+Routes in `routes/api.php` are automatically grouped under `/api`, use the `api` middleware, and receive the `api.` name prefix. Do not add a second `/api` prefix or duplicate the `api.` name prefix.
+
+Keep controllers in the extension namespace, validate input, and authorize each operation. Use standard Laravel route model binding and policies where they fit.
+
+## Settings
+
+To add a settings page, define `{Name}Settings` beside the extension class and extend `Spatie\LaravelSettings\Settings`. Give it a unique group and settings migration. For field types, sections, validation, encrypted values, and other form options, see the [extension settings reference](./settings).
+
+Use the settings object in your extension code and call `save()` after validating changes. Do not expose credentials or secrets in a public view or log.
+
+## Middleware, commands, and schedules
+
+Register middleware with `getMiddleware()`. The middleware class must live inside the extension's namespace. Each definition may provide an `alias`, middleware `groups`, `global` (default `false`), and `position` (`append` or `prepend`):
+
+```php
+public static function getMiddleware(): array
+{
+    return [
+        [
+            'class' => Http\Middleware\StatusHeaderMiddleware::class,
+            'alias' => 'status.header',
+            'groups' => ['web'],
+            'global' => false,
+            'position' => 'append',
+        ],
+    ];
+}
+```
+
+Place Laravel command classes under `Console/Commands`. The panel registers them automatically when running in console. To schedule a task, add a static `schedule(Schedule $schedule): void` method to the main extension class:
+
+```php
+use Illuminate\Console\Scheduling\Schedule;
+
+public static function schedule(Schedule $schedule): void
+{
+    $schedule->command('status:refresh')->everyFiveMinutes();
+}
+```
+
+The schedule method is called when the panel scheduler boots. Keep the command idempotent and safe to retry.
+
+## Database, views, and translations
+
+- Put migration files in `database/migrations`. Laravel will discover them when migrations run.
+- Put seeder classes in `database/seeders` and extend `Illuminate\Database\Seeder`. They run as part of `php artisan db:seed`. Make seeders safe to run more than once.
+- Store extension data in extension-owned tables where practical. Include a reversible `down()` migration and avoid destructive changes to panel data.
+- Put Blade views under `resources/views`. For `Monitoring/Status`, the view namespace is `monitoring_status`, so `pages/index.blade.php` is rendered with `view('monitoring_status::pages.index')`.
+- Put translation files under `resources/lang`. Translation loading uses the lower-case extension name as its namespace.
+
+See the complete [Generic Showcase example](https://github.com/Ctrlpanel-gg/extension-examples/tree/main/Generic/Showcase), which includes routes, settings, middleware, a migration, seeder, command, and scheduled task.

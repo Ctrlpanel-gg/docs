@@ -1,0 +1,192 @@
+---
+sidebar_position: 2
+toc_max_heading_level: 3
+---
+
+# Basic Configuration
+
+Configure these integrations after installing CtrlPanel. Each section lists the information you need from the relevant provider and where to enter it in CtrlPanel.
+
+## Branding
+
+| Asset | Recommendation | Where it appears |
+| --- | --- | --- |
+| Favicon | 64 x 64 `.ico` file | Browser tab and address bar |
+| Icon | Square image with a 1:1 aspect ratio | SEO previews, embeds, and beside the panel name |
+| Login page logo | Use your panel's logo | Above the login form |
+
+:::info
+Image changes may take time to appear. Clear your browser cache and, if enabled, your Cloudflare cache.
+:::
+
+## CAPTCHA
+
+CtrlPanel supports reCAPTCHA v2, reCAPTCHA v3, and Cloudflare Turnstile. Create keys for the correct product and enter the matching site key and secret key in CtrlPanel. Incorrect keys or a mismatched CAPTCHA type can prevent users from completing verification.
+
+### reCAPTCHA v2 checkbox
+
+This option asks users to check a box and may show image challenges. On the [reCAPTCHA admin page](https://www.google.com/recaptcha/admin/create), create a site and select `Challenge (v2)` with the `"I'm not a robot" Checkbox` option. Copy its site key and secret key into CtrlPanel.
+
+### reCAPTCHA v3
+
+This option evaluates activity in the background and assigns a score. Create a site on the [reCAPTCHA admin page](https://www.google.com/recaptcha/admin/create), select `Score based (v3)`, then copy its site key and secret key into CtrlPanel.
+
+### Cloudflare Turnstile
+
+Follow Cloudflare's [Turnstile setup guide](https://developers.cloudflare.com/turnstile/get-started/#new-sites) to create a widget and get its site key and secret key.
+
+## Email delivery
+
+Configure an SMTP provider so CtrlPanel can send email verification messages and other mail. Create a mailbox or sending domain with your provider, then enter the provider's SMTP details in CtrlPanel.
+
+| Setting | What to enter |
+| --- | --- |
+| Mail Host | The SMTP hostname from your provider |
+| Mail Port | Use the port specified by your provider. Common values are `465` for SSL and `587` for STARTTLS |
+| Mail Username | Usually your email address, though some providers use a generated username |
+| Mail Password | Your mailbox password or an application-specific password |
+| Mail Encryption | The encryption method required by your provider |
+| Mail From Address | The address that will send panel messages |
+| Mail From Name | The sender name recipients will see |
+
+Check your provider's documentation for the exact hostname, port, and encryption settings.
+
+## Discord verification
+
+Discord verification can automatically add verified users to your server and assign them roles.
+
+1. Create an application in the [Discord Developer Portal](https://discord.com/developers/applications).
+2. Record the bot token, application ID, and application secret for the corresponding CtrlPanel fields.
+3. In the application's **OAuth2** settings, add this redirect URL, replacing the example domain with your panel URL: `https://your.ctrlpanel.url/auth/callback`.
+4. Invite the bot to your server so it can add users and assign roles. Replace `<CLIENT_ID_HERE>` with your application ID and open this URL: `https://discord.com/api/oauth2/authorize?client_id=<CLIENT_ID_HERE>&permissions=8&scope=bot`.
+
+The invite link requests the Administrator permission. Review the requested permissions before inviting the bot.
+
+## Payment Configuration
+
+:::warning
+Test payment gateway settings in the provider's sandbox before accepting live payments. Keep API keys and webhook secrets private.
+:::
+
+To accept payments, configure one of the supported gateways. For a provider that is not listed here, develop or install a compatible extension.
+
+### PayPal
+
+Live payments require a PayPal business account. Personal accounts can only use Sandbox.
+
+1. Open the [PayPal Developer Portal](https://developer.paypal.com/dashboard/applications/).
+2. Select **Live** or **Sandbox** in the top-left environment selector, then create an app.
+3. Copy the app's `Client ID` and `Secret` into the matching CtrlPanel settings.
+4. In the app's **Webhooks** section, add this URL, replacing the example domain with your panel URL: `https://your.ctrlpanel.url/payment/PayPalWebhook`.
+5. Select **All Events**, or select these events:
+   - Checkout: Checkout order approved
+   - Payments & Payouts: Payment capture completed
+   - Payments & Payouts: Payment capture pending
+   - Payments & Payouts: Payment capture denied
+   - Payments & Payouts: Payment capture declined
+   - Payments & Payouts: Payment capture refunded
+   - Payments & Payouts: Payment capture reversed
+6. Copy the `Webhook ID` into the matching CtrlPanel setting.
+
+#### Sandbox testing
+
+Create the app and webhook in the **Sandbox** environment, then use its credentials to test payments. For a local test instance, set `APP_ENV=local` in its `.env` file. Do not change `APP_ENV` on a live installation.
+
+### Stripe
+
+1. Complete Stripe's [business onboarding](https://dashboard.stripe.com/account/onboarding/business-structure).
+2. In the Stripe Dashboard, open **Developers** and **API keys**. Copy the `Secret key` into the matching CtrlPanel setting.
+3. Open **Webhooks** and add this endpoint, replacing the example domain with your panel URL: `https://your.ctrlpanel.url/payment/StripeWebhooks`.
+4. Subscribe to `payment_intent.succeeded`, `payment_intent.processing`, and `payment_intent.payment_failed`.
+5. Copy the endpoint secret from the webhook details into the matching CtrlPanel setting.
+
+For testing, use Stripe's test mode and its matching test keys and webhook secret. Keep live and test credentials separate.
+
+### MercadoPago
+
+This section explains how to get the **Access Token** and **Webhook Secret** you need to integrate Mercado Pago as your payment gateway.
+
+#### Prerequisites
+
+- A Mercado Pago account (active)
+- Access to the email linked to your account
+
+#### Step 1 - Open the Developers Portal
+
+1. Go to [https://developers.mercadolibre.com/](https://developers.mercadolibre.com/)
+2. Pick your **country** from the dropdown.
+3. Log in with your Mercado Pago credentials.
+
+:::warning
+Choose the correct country because credentials are country-specific.
+:::
+
+#### Step 2 - Create an Application
+
+1. Navigate to [https://www.mercadopago.com/developers/panel/app](https://www.mercadopago.com/developers/panel/app)
+2. Click **"Create application"**.
+3. Give it a **name** (e.g., your store name).
+4. For **Integration type**, select **"Online Payments"**.
+5. For **Business model**, choose **"Own development"**.
+
+#### Step 3 - Configure the Application
+
+1. In **"Your store URL"**, enter the link to your dashboard or website (recommended but optional).
+2. Choose **"Checkout API"** as the payment method.
+3. Then select **"Payments API"**.
+
+:::info
+Even though the store URL is optional, it helps with tracking and validation.
+:::
+
+#### Step 4 - Finish Creating the Application
+
+1. Accept the terms and conditions.
+2. Solve the CAPTCHA.
+3. Click **"Continue"**.
+
+#### Step 5 - Activate Production Credentials
+
+1. Inside your new app, go to the **"Production Credentials"** section.
+2. Pick a **business sector** that describes your business. **IT Services** may fit.
+3. Authorise and solve the CAPTCHA again.
+4. Click **"Activate credentials"**.
+
+:::success
+Once activated, your **Access Token** and **Public Key** will be shown here.
+:::
+
+#### Step 6 - Configure the Webhook URL
+
+1. In the same app panel, go to **"Webhooks"**.
+2. Click **"Configure notifications"**.
+3. Turn on **"Production mode"**.
+4. In the **URL** field, enter `https://your.ctrlpanel.url/payment/MercadoPagoWebhook`, replacing the example domain with your CtrlPanel domain.
+5. Tick the following events:
+   - ✅ **Order (Mercado Pago)**
+   - ✅ **Payments (legacy)**
+   - ✅ **Plans and Subscriptions**
+6. Click **"Save configuration"**.
+
+:::tip
+After saving, copy your **Webhook Secret** and keep it private.
+:::
+
+#### Credentials Summary
+
+| Credential         | Purpose                                           | Where to find it                |
+|--------------------|---------------------------------------------------|---------------------------------|
+| **Access Token**   | Authenticate API requests                         | Production Credentials          |
+| **Public Key**     | Frontend encryption (only)                        | Production Credentials          |
+| **Webhook Secret** | Validate incoming webhook notifications           | Webhook configuration           |
+
+#### Next Steps
+
+- Store all credentials as **environment variables**.
+- Make sure your server can receive and process webhooks at the URL you set.
+- Read the [official Mercado Pago docs](https://www.mercadopago.com/developers/en/docs) for detailed integration.
+
+### Mollie
+
+_Unfortunately, we don't have information on how to configure this payment gateway. Know how and want to help? Let us know!_
+

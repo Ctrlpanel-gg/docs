@@ -22,8 +22,8 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
-          id: "clear-all-user-notifications",
-          label: "Clear all user notifications",
+          id: "delete-all-user-notifications",
+          label: "Delete all user notifications",
           className: "api-method delete",
         },
         {

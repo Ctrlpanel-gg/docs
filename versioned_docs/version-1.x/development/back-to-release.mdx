@@ -1,0 +1,17 @@
+---
+sidebar_position: 3
+---
+
+# Returning to the stable release
+
+:::warning
+Switching from `development` to `main` does not undo database migrations or other data changes made by development code. Keep a complete backup before testing development builds.
+:::
+
+## Update to the current stable release
+
+Follow the [1.x update guide](../updating/from-1.x) and select `main` as the target branch. It includes the shared dependency, migration, cache, and permission steps.
+
+## Restore a previous stable state
+
+If you need to undo development changes, restore a complete backup from before the development update. Follow the [backup and restore guide](/docs/guides/backup?db-state=existing#how-to-restore-database-backup). Do not assume that changing branches alone restores the database or files.

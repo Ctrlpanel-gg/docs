@@ -6,7 +6,7 @@ import type * as OpenApiPlugin from "docusaurus-plugin-openapi-docs";
 const config: Config = {
   title: "CtrlPanel.gg",
   tagline:
-    "CtrlPanel's Dashboard is a free and open-source management panel for Pterodactyl with credit based billing and customization to fit your needs.",
+    "CtrlPanel is a free, open-source billing and client dashboard for hosting providers, with seamless Pterodactyl integration.",
   url: "https://ctrlpanel.gg",
   baseUrl: "/",
   onBrokenLinks: "throw",
@@ -105,7 +105,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} Ctrlpanel.gg. Built with Docusaurus. Ctrlpanel.gg is not affiliated with Discord.`,
+      copyright: `Copyright © ${new Date().getFullYear()} Ctrlpanel.gg. Built with Docusaurus.`,
     },
     prism: {
       theme: prismThemes.github,
@@ -123,99 +123,69 @@ const config: Config = {
         "dart",
         "objectivec",
         "r",
+        "kotlin",
+        "rust",
       ],
     },
     languageTabs: [
-      {
-        highlight: "python",
-        language: "python",
-        logoClass: "python",
-      },
       {
         highlight: "bash",
         language: "curl",
         logoClass: "curl",
       },
       {
-        highlight: "csharp",
-        language: "csharp",
-        logoClass: "csharp",
-      },
-      {
-        highlight: "go",
-        language: "go",
-        logoClass: "go",
+        highlight: "javascript",
+        language: "javascript",
+        logoClass: "javascript",
+        variant: "fetch",
       },
       {
         highlight: "javascript",
         language: "nodejs",
         logoClass: "nodejs",
+        variant: "axios",
       },
       {
-        highlight: "ruby",
-        language: "ruby",
-        logoClass: "ruby",
+        highlight: "python",
+        language: "python",
+        logoClass: "python",
+        variant: "requests",
       },
       {
         highlight: "php",
         language: "php",
         logoClass: "php",
+        variant: "guzzle",
+      },
+      {
+        highlight: "go",
+        language: "go",
+        logoClass: "go",
+        variant: "native",
       },
       {
         highlight: "java",
         language: "java",
         logoClass: "java",
-        variant: "unirest",
+        variant: "okhttp",
       },
       {
-        highlight: "powershell",
-        language: "powershell",
-        logoClass: "powershell",
-      },
-      {
-        highlight: "dart",
-        language: "dart",
-        logoClass: "dart",
-      },
-      {
-        highlight: "javascript",
-        language: "javascript",
-        logoClass: "javascript",
-      },
-      {
-        highlight: "c",
-        language: "c",
-        logoClass: "c",
-      },
-      {
-        highlight: "objective-c",
-        language: "objective-c",
-        logoClass: "objective-c",
-      },
-      {
-        highlight: "ocaml",
-        language: "ocaml",
-        logoClass: "ocaml",
-      },
-      {
-        highlight: "r",
-        language: "r",
-        logoClass: "r",
-      },
-      {
-        highlight: "swift",
-        language: "swift",
-        logoClass: "swift",
-      },
-      {
-        highlight: "kotlin",
-        language: "kotlin",
-        logoClass: "kotlin",
+        highlight: "csharp",
+        language: "csharp",
+        logoClass: "csharp",
+        variant: "httpclient",
       },
       {
         highlight: "rust",
         language: "rust",
         logoClass: "rust",
+        variant: "reqwest",
+      },
+      {
+        highlight: "kotlin",
+        language: "kotlin",
+        logoClass: "kotlin",
+        variant: "okhttp",
       },
     ],
   } satisfies Preset.ThemeConfig,
@@ -225,18 +195,14 @@ const config: Config = {
       {
         docs: {
           includeCurrentVersion: false,
-          lastVersion: "1.2.x",
+          lastVersion: "1.x",
+          // Beta files remain on disk; restore their entries in versions.json and here to publish them again.
           versions: {
-            'beta': {
-              label: '1.3.0 (Public Beta)',
-              path: 'beta',
-              banner: 'none',
+            '1.x': {
+              label: '1.x (Latest)',
             },
-            '1.2.x': {
-              label: '1.2.x (Latest)',
-            },
-            'archive': {
-              label: 'Archive',
+            '0.x': {
+              label: '0.x',
             },
           },
           editUrl: "https://github.com/Ctrlpanel-gg/docs/tree/main",
@@ -262,6 +228,22 @@ const config: Config = {
       '@docusaurus/plugin-client-redirects',
       {
         redirects: [
+          {
+            from: ['/docs/1.0.0', '/docs/1.0.x', '/docs/1.1.x', '/docs/1.2.x'],
+            to: '/docs',
+          },
+          {
+            from: ['/docs/0.8.x', '/docs/0.9.0', '/docs/0.9.x'],
+            to: '/docs/0.x',
+          },
+          {
+            from: '/docs/updating/from-1.1.x',
+            to: '/docs/updating/from-1.x',
+          },
+          {
+            from: '/docs/updating/from-1.2.x',
+            to: '/docs/updating/from-1.x',
+          },
           {
             from: '/docs/intro',
             to: '/docs',

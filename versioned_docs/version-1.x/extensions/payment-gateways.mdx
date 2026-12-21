@@ -1,0 +1,99 @@
+---
+sidebar_position: 4
+---
+
+# Payment gateways
+
+Payment gateway extensions live under `app/Extensions/PaymentGateways/{Name}` and extend `App\Classes\PaymentExtension`. The class must be named `{Name}Extension` and implement the required redirect method.
+
+:::info Since 1.3.0
+Payment gateways can declare supported currencies and minimum checkout totals, and optionally support payment rechecks. The core also manages per-gateway customer fees in the gateway settings.
+:::
+
+## Monetary amounts and display
+
+Keep monetary values as integer thousandths throughout your extension's storage and calculations. For example, a price of `10.00` in display units is represented by the integer `10000`. Do not store prices as floats or use floating-point arithmetic for price logic. Floating-point rounding can lose value when amounts are divided or combined.
+
+`getRedirectUrl()` receives the amount as an integer in thousandths. When showing an amount to a user, `CurrencyHelper::formatToCurrency()` converts it to a locale-aware currency string. Keep the result as display text:
+
+```php
+$formattedTotal = static::currencyHelper()->formatToCurrency(
+    $totalPrice,
+    $payment->currency_code,
+);
+```
+
+`PaymentExtension` exposes `currencyHelper()` to its subclasses. Other extension code can resolve `App\Helpers\CurrencyHelper` from the container. `formatToCurrency()` is for presentation, not arithmetic. Do not use the formatted string or a converted decimal float in later price calculations. Provider APIs that expect decimal-form amounts need their own decimal-safe conversion at the integration boundary.
+
+## Required contract
+
+```php
+<?php
+
+namespace App\Extensions\PaymentGateways\ExamplePay;
+
+use App\Classes\PaymentExtension;
+use App\Models\Payment;
+use App\Models\ShopProduct;
+
+class ExamplePayExtension extends PaymentExtension
+{
+    public static function getConfig(): array
+    {
+        return [
+            'name' => 'ExamplePay',
+            'RoutesIgnoreCsrf' => ['payment/ExamplePayWebhook'],
+        ];
+    }
+
+    public static function getRedirectUrl(
+        Payment $payment,
+        ShopProduct $shopProduct,
+        int $totalPrice
+    ): string {
+        // Create a checkout session with the provider and return its URL.
+        return route('payment.ExamplePayCheckout', ['payment' => $payment->id]);
+    }
+}
+```
+
+`getRedirectUrl()` is called when a customer starts checkout. Create the provider-side payment using the panel payment and product details, then return the URL the customer should visit. The `totalPrice` argument is an integer in thousandths of the currency's display amount. Keep it as an integer for all extension-side price logic.
+
+## Checkout and payment confirmation
+
+Use extension routes and controllers for provider redirects, return pages, and webhooks. Protect customer-facing checkout routes with the appropriate authentication and confirm that the payment belongs to the current user. Provider callbacks should verify the provider's signature and match the provider transaction, amount, and currency to the expected panel payment before marking it paid.
+
+The panel provides the `App\Traits\HandlesGatewayPayments` trait, also used in the example repository, for processing gateway status transitions. Its `completePayment()` helper safely transitions a payment to paid and dispatches the panel's payment side effects. Use it only after independent provider verification. Do not mark a payment paid just because a browser returned to your site.
+
+Only exempt a webhook route from CSRF when the provider cannot send a CSRF token. Configure that route in `getConfig()['RoutesIgnoreCsrf']`. Its path must start with `payment/` or `extensions/`. This exemption is not webhook authentication.
+
+## Optional capabilities
+
+Override these methods when they apply to your provider:
+
+| Method | Behavior |
+| --- | --- |
+| `getSupportedCurrencies(): ?array` | Return supported ISO 4217 currency codes. The default `null` allows all configured currencies. |
+| `getMinimumPrice(string $currencyCode): ?float` | Return the minimum order total in display units, or `null` if there is no minimum. This float is part of the existing API boundary. Do not use it for stored prices or further price calculations. |
+| `supportsRecheck(): bool` | Return `true` only if the provider can be queried for a payment's current status. The default is `false`. |
+| `recheckPayment(Payment $payment): void` | Query the provider and update the panel payment only after validating the result. The default throws because rechecking is not implemented. |
+
+The default checkout availability check rejects unsupported currencies and totals below the gateway minimum. The `isAvailableForCheckout()` contract also receives a display-unit `float` for its total. Treat this as an API boundary only. Avoid overriding it unless needed, and do not use floating-point arithmetic for extension price logic. If you override it, preserve the supported-currency and minimum checks and return `['available' => bool, 'reason' => ?string]`.
+
+The core adds fee fields to payment-gateway settings and applies the configured fee during checkout. `getPaymentFee()` and the fee configuration/description helpers are available when extension code needs to display or inspect those values. Amounts returned by fee helpers are also in thousandths. Gateways do not need a separate migration for the core-managed fee settings.
+
+## Settings, routes, and views
+
+Define `{Name}Settings` in the extension namespace to configure provider credentials and options. Keep credentials private, never log secrets, and use the provider's recommended credential-rotation and webhook-signature practices. A view namespace is generated from the category and extension name. For `PaymentGateways/ExamplePay`, it is `paymentgateways_examplepay`.
+
+Webhooks and browser routes normally belong in `routes/web.php`. This file is loaded without middleware, so explicitly add `web`, `auth`, or other middleware where appropriate. `routes/api.php` is automatically grouped under `/api` with `api` middleware and the `api.` route-name prefix.
+
+## Testing checklist
+
+- Verify valid, declined, canceled, duplicate, and delayed provider callbacks.
+- Reject callbacks with an invalid signature, unknown transaction, mismatched amount/currency, or payment from a different gateway.
+- Make callback processing idempotent. Providers commonly retry webhooks.
+- Confirm that a recheck never marks a payment paid based only on client-supplied data.
+- Check minimum totals, supported currencies, and the configured fee at checkout.
+
+The [SamplePay example](https://github.com/Ctrlpanel-gg/extension-examples/tree/main/PaymentGateways/SamplePay) demonstrates the extension contract and callback routes. It simulates a provider locally. Its confirmation logic is not a real payment integration and must not be used to process real payments.

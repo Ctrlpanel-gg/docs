@@ -1,0 +1,73 @@
+---
+sidebar_position: 6
+---
+
+# Migrating extensions from 1.2.0 to 1.3.0
+
+The extension directory and main-class naming convention used by payment gateways is unchanged. The breaking changes are primarily in where routes and migrations are loaded from. New hooks and extension types are optional unless your extension uses those features.
+
+:::info
+Two-factor extensions are new in 1.3.0. Existing 1.2.0 extensions do not need a 2FA migration. Follow the [Two-Factor guide](./two-factor) to add a new method.
+:::
+
+## Breaking changes
+
+| In 1.2.0 | In 1.3.0 | What to change |
+| --- | --- | --- |
+| `app/Extensions/{Category}/{Name}/routes.php` | `app/Extensions/{Category}/{Name}/routes/web.php` | Move the routes file. Keep or add explicit middleware groups such as `web` and `auth`. The extension provider does not wrap web routes in `web` middleware. |
+| `app/Extensions/{Category}/{Name}/migrations/` | `app/Extensions/{Category}/{Name}/database/migrations/` | Move migration files into `database/migrations`. Keep their filenames unchanged so Laravel recognizes migrations already recorded in the database. |
+| No extension `routes/api.php` loader | `routes/api.php` is loaded under `/api`, with `api` middleware and the `api.` route-name prefix | Add an API routes file if needed. Do not repeat the prefix, middleware group, or route-name prefix in that file. |
+
+The old `routes.php` and `migrations/` locations are no longer discovered. Leaving files only in those locations means routes are missing and pending migrations do not run.
+
+## New optional extension features
+
+The following APIs were added in 1.3.0:
+
+- Generic hooks on `AbstractExtension`: `getSidebarPages()`, `getPermissions()`, and `getMiddleware()`.
+- Extension migrations moved from `migrations/` to `database/migrations/`. Automatic discovery of `Seeder` subclasses and commands in `Console/Commands` was added in 1.3.0.
+- A static `schedule(Schedule $schedule)` hook on an extension's main class.
+- Payment gateway currency, minimum-order, fee, and recheck capabilities. Existing gateways can continue to implement only `getConfig()` and `getRedirectUrl()` if they do not need these capabilities.
+- The `TwoFactorExtension` base class and `TwoFactor` extension category.
+
+These features are opt-in. You do not need to implement sidebar, permission, middleware, schedule, or 2FA hooks if your extension does not use them.
+
+## Permissions and CSRF exemptions
+
+If the extension introduces panel permissions, return them from `getPermissions()` as `readable label => permission.name`, and reference those permission names in controllers and policies as well as sidebar definitions. Then sync them:
+
+```bash
+php artisan permissions:sync
+```
+
+In production, add `--force`. The command creates missing permissions and leaves existing role assignments untouched.
+
+Before removing permissions that are no longer used, review a dry run:
+
+```bash
+php artisan permissions:cleanup --dry-run
+```
+
+Cleanup without `--dry-run` permanently deletes stale permissions and detaches them from roles. Ensure all expected extensions are installed before running it.
+
+If a provider webhook needs a CSRF exemption, keep it in `getConfig()['RoutesIgnoreCsrf']` and use a path beginning with `payment/` or `extensions/`. Exempt only the callback route, and authenticate the callback independently.
+
+## Migration checklist
+
+1. Back up the panel and database. Review the extension source and its migrations.
+2. Keep the extension at `app/Extensions/{Category}/{Name}` and keep `{Name}Extension` in the matching namespace.
+3. Move `routes.php` to `routes/web.php`. Keep middleware explicit, then check route names, URLs, and any CSRF exemption patterns.
+4. Move `migrations/` to `database/migrations/`. Preserve migration filenames. Do not rename already-applied migrations.
+5. If applicable, move seeders to `database/seeders`, add command classes under `Console/Commands`, or register a schedule through the main extension class.
+6. Add new sidebar pages, permissions, or middleware through the optional `AbstractExtension` hooks. Enforce permissions on the server side. A hidden sidebar item does not secure its route.
+7. Deploy the extension and run:
+
+   ```bash
+   php artisan migrate --force
+   php artisan permissions:sync --force
+   ```
+
+   Run `php artisan db:seed --force` only if the extension needs its seeders. Omit `--force` outside production.
+8. If routes are cached, run `php artisan optimize:clear`, then verify routes and the extension's critical flows in a staging environment.
+
+For examples of the new structure, see the [Generic Showcase](https://github.com/Ctrlpanel-gg/extension-examples/tree/main/Generic/Showcase) and [SamplePay](https://github.com/Ctrlpanel-gg/extension-examples/tree/main/PaymentGateways/SamplePay) extensions.

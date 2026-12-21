@@ -1,0 +1,108 @@
+---
+sidebar_position: 1
+toc_max_heading_level: 3
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+import ComposerInstall from "./_parts/install/shared/composer-install.mdx";
+import DownloadFiles from "./_parts/install/shared/download-files.mdx";
+import DatabaseSetup from "./_parts/install/shared/database-setup.mdx";
+import ComposerPackages from "./_parts/install/shared/composer-packages.mdx";
+import StorageSymlink from "./_parts/install/shared/storage-symlink.mdx";
+import QueueSchedule from "./_parts/install/shared/queue-schedule.mdx";
+import NavigateToWeb from "./_parts/install/shared/navigate-to-web.mdx";
+
+import DebianDependencies from "./_parts/install/os/debian/dependencies.mdx";
+import UbuntuDependencies from "./_parts/install/os/ubuntu/dependencies.mdx";
+import DebianFamilyNginxSSL from "./_parts/install/os/debian-family/webserver/nginx-ssl.mdx";
+import DebianFamilyNginxNoSSL from "./_parts/install/os/debian-family/webserver/nginx-no-ssl.mdx";
+import DebianFamilyApacheSSL from "./_parts/install/os/debian-family/webserver/apache-ssl.mdx";
+import DebianFamilyApacheNoSSL from "./_parts/install/os/debian-family/webserver/apache-no-ssl.mdx";
+import DebianFamilyPermissions from "./_parts/install/os/debian-family/permissions.mdx";
+import DebianFamilyQueueWorker from "./_parts/install/os/debian-family/queue-worker.mdx";
+
+# Installation
+
+:::danger
+Running a hosting panel is a serious responsibility and requires knowledge of Linux, networking, and server security. Do not run commands you do not understand. If you are new to server administration, ask an experienced administrator to help.
+
+We may be unable to provide support for problems caused by unfamiliar or heavily customized server environments.
+:::
+
+Choose your operating system in the dependency installation tabs, then follow the shared steps below in order. The remaining instructions apply to both Debian and Ubuntu.
+
+## Dependencies
+
+- PHP `8.2`, `8.3` (recommended) or `8.4` with the following extensions: `cli`, `gd`, `mysql`, `mbstring`, `bcmath`, `xml` or `dom`, `curl`, `zip`, `openssl`, `PDO`, `tokenizer`, `redis`, `intl` and `fpm` if you are planning to use NGINX.
+- MySQL `5.7.22` or higher (MySQL `8` recommended) **or** MariaDB `10.2` or higher.
+- Redis (`redis-server`)
+- A web server (Apache, NGINX, etc.)
+- `curl`
+- `git`
+- `composer`
+
+### Dependency Installation
+
+_If you already have Pterodactyl installed, please check that you also installed PHP `intl` and `redis` extensions._
+
+The commands below are examples. Check your operating system's package manager for current package names and repository instructions.
+
+<Tabs>
+  <TabItem value="debian" label="Debian 12 or 13" default>
+    <DebianDependencies />
+  </TabItem>
+  <TabItem value="ubuntu" label="Ubuntu 22.04, 24.04 or 26.04">
+    <UbuntuDependencies />
+  </TabItem>
+</Tabs>
+
+<ComposerInstall />
+
+<DownloadFiles />
+
+<DatabaseSetup />
+
+<ComposerPackages />
+
+<StorageSymlink />
+
+## Web Server Configuration
+
+These examples use the Debian and Ubuntu web-server layout. Replace any `<domain>` placeholders with your domain name.
+
+### Setting up the Web Server
+
+<Tabs>
+  <TabItem value="nginx-ssl" label="Nginx With SSL" default>
+    <DebianFamilyNginxSSL />
+  </TabItem>
+  <TabItem value="nginx-no-ssl" label="Nginx Without SSL">
+    <DebianFamilyNginxNoSSL />
+  </TabItem>
+  <TabItem value="apache-ssl" label="Apache With SSL">
+    <DebianFamilyApacheSSL />
+  </TabItem>
+  <TabItem value="apache-nossl" label="Apache Without SSL">
+    <DebianFamilyApacheNoSSL />
+  </TabItem>
+</Tabs>
+
+### Set Permissions
+
+The last step in the installation process is to set the correct permissions on the Panel files so that the web server can use them correctly.
+
+<DebianFamilyPermissions />
+
+## Queue Listeners
+
+### Crontab Configuration
+
+<QueueSchedule />
+
+### Create Queue Worker
+
+<DebianFamilyQueueWorker />
+
+<NavigateToWeb />
