@@ -1,0 +1,99 @@
+---
+sidebar_position: 1
+---
+
+# Extension development
+
+This section explains how to build extensions for CtrlPanel 1.3.0 and later. Extensions are discovered from `app/Extensions`, they can add panel functionality without editing core files.
+
+:::info Since 1.3.0
+The extension system gained automatic route, migration, seeder, and Artisan command loading, plus sidebar pages, permissions, middleware, scheduled tasks, and two-factor authentication extensions. If you have an extension from 1.2.0, read the [migration guide](./extensions/migration-1.2-to-1.3) before deploying it.
+:::
+
+## Extension types
+
+| Type | Directory | Base class | Use it for |
+| --- | --- | --- | --- |
+| Generic | Any valid namespace | `App\Classes\AbstractExtension` | Pages, integrations, and other custom functionality |
+| Payment gateway | `PaymentGateways` | `App\Classes\PaymentExtension` | Checkout and payment-provider integrations |
+| Two-factor method | `TwoFactor` | `App\Classes\TwoFactorExtension` | A user authentication factor |
+
+Generic extensions can choose a descriptive namespace directory or use the author's nickname. `Generic` is not a required directory name. Payment gateways must use `PaymentGateways`, and two-factor methods must use `TwoFactor`.
+
+Every extension follows the same discovery convention. For example, a generic extension named `Status` in the `Monitoring` namespace:
+
+```text
+app/Extensions/Monitoring/Status/
+├── StatusExtension.php
+├── StatusSettings.php                   # optional
+├── routes/
+│   ├── web.php                          # optional
+│   └── api.php                          # optional
+├── database/
+│   ├── migrations/                      # optional
+│   └── seeders/                         # optional
+├── resources/
+│   ├── views/                            # optional
+│   └── lang/                             # optional
+├── Http/Controllers/                     # optional
+└── Console/Commands/                     # optional
+```
+
+The main class must be named `{Name}Extension`, live in the matching namespace, and extend the appropriate base class. For example, `StatusExtension` lives in `App\Extensions\Monitoring\Status`. Each extension must implement `getConfig(): array`, the other generic hooks are optional.
+
+Extensions are loaded from files on disk, not installed as Composer packages. The [extension examples repository](https://github.com/Ctrlpanel-gg/extension-examples) has complete examples for [Generic](https://github.com/Ctrlpanel-gg/extension-examples/tree/main/Generic/Showcase), [PaymentGateways](https://github.com/Ctrlpanel-gg/extension-examples/tree/main/PaymentGateways/SamplePay), and [TwoFactor](https://github.com/Ctrlpanel-gg/extension-examples/tree/main/TwoFactor/Sample).
+
+## Installing an extension
+
+1. Review the extension's source, migrations, and seeders. Only install code you trust.
+2. Copy its folder to `app/Extensions/{Category}/{Name}`. Keep the folder, namespace, and class names consistent.
+3. If your deployment uses an optimized or authoritative Composer autoloader, rebuild it after adding classes:
+
+   ```bash
+   composer dump-autoload -o
+   ```
+
+4. Run its migrations:
+
+   ```bash
+   php artisan migrate --force
+   ```
+
+5. If the extension defines permissions, register them and review the result:
+
+   ```bash
+   php artisan permissions:sync --force
+   ```
+
+   Omit `--force` outside production. If the extension includes seeders, run `php artisan db:seed` (add `--force` in production).
+6. If routes are cached on your installation, clear the application caches after adding or changing routes:
+
+   ```bash
+   php artisan optimize:clear
+   ```
+
+The category-specific guides cover the extension APIs:
+
+- [Generic extensions](./extensions/generic)
+- [Extension settings reference](./extensions/settings)
+- [Payment gateways](./extensions/payment-gateways)
+- [Two-factor methods](./extensions/two-factor)
+- [Migrating extensions from 1.2.0 to 1.3.0](./extensions/migration-1.2-to-1.3)
+
+## Conventions and lifecycle
+
+- Keep each extension's data and code under its own directory. Use extension-owned database tables where practical rather than changing core tables.
+- Migrations in `database/migrations` are loaded automatically. Keep migration filenames stable when moving them between releases, Laravel records migration names, not their directory.
+- Seeders in `database/seeders` that extend Laravel's `Seeder` are included when `php artisan db:seed` runs.
+- `routes/web.php` is loaded as a route file, but is **not** automatically wrapped in Laravel's `web` middleware. Add the middleware your routes need, such as `web` and `auth`. `routes/api.php` is automatically placed under the `api` prefix and middleware group, and gets the `api.` route-name prefix.
+- Views are available under the lower-case `{category}_{name}::` namespace. For example, `resources/views/pages/user.blade.php` in `Generic/Showcase` is `generic_showcase::pages.user`.
+- Give extension names and route names stable, distinctive values. Avoid duplicating an extension name across categories because name-based lookups can become ambiguous.
+- Validate and authorize every request in the controller or action that handles it. Hiding a sidebar link is not access control.
+
+## Monetary values
+
+If an extension stores or processes prices, represent each amount as an integer number of thousandths. For example, `10.00` in the currency's display units is stored as the integer `10000`. Keep that integer representation in storage and throughout calculations. Do not use floating-point values for price logic. Floating-point rounding can make calculations such as splitting and recombining an amount lose or gain value.
+
+Convert an amount for user-facing display with `App\Helpers\CurrencyHelper::formatToCurrency()`. Treat the formatted result as display text only. Never convert it back to a float for calculations. The [payment gateway guide](./extensions/payment-gateways) describes the payment extension contracts and currency helper usage.
+
+For production deployment, back up the panel and database first, review the extension's code and data migrations, and test the extension against the exact CtrlPanel version you run.

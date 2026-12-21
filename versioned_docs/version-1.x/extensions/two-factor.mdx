@@ -1,0 +1,56 @@
+---
+sidebar_position: 5
+---
+
+# Two-factor authentication methods
+
+Two-factor extensions live under `app/Extensions/TwoFactor/{Name}` and extend `App\Classes\TwoFactorExtension`.
+
+:::info Since 1.3.0
+Two-factor authentication extensions were introduced in 1.3.0. There is no 1.2.0 two-factor extension contract to migrate. Use this guide to create a new method.
+:::
+
+## Discovery and method identity
+
+The class must be named `{Name}Extension` and extend `TwoFactorExtension`. The value returned by `getSettings('name')` is the method identifier used in routes and stored user-method records. Use a unique lowercase identifier containing only letters and underscores, for example `email_code` or `totp`.
+
+The core uses these required methods:
+
+| Method | Purpose |
+| --- | --- |
+| `getSettings(?string $key = null): mixed` | Return the method's `name`, `label`, `icon`, and `description`. Return one value when a key is supplied. |
+| `getSettingsView(): string` | Blade view shown for the method in the user's security settings. |
+| `getChallengeView(): string` | Blade view used for the login challenge. |
+| `verify(Request $request): bool` | Validate the submitted challenge and return whether it is valid. |
+| `setup(Request $request)` | Start enrollment and return a response, commonly JSON for the settings UI. |
+| `enable(Request $request)` | Verify the enrollment challenge and persist the method. |
+| `disable(Request $request)` | Re-authenticate and remove or disable the method. |
+
+The base class also provides these optional hooks:
+
+- `isAvailable(User $user): bool` defaults to `true`. Override it when a user cannot use this method.
+- `getAllowedActions(): array` defaults to an empty list. Add the names of custom action methods here before they can be called through the core's 2FA action route.
+- `getRateLimit(string $action): array` provides defaults for `setup`, `enable`, `disable`, `verify`, and custom `action` requests. Override it to apply stricter limits. Return `['attempts' => int, 'minutes' => int]`.
+- `getConfig(): array` can provide per-action `rate_limits`, which the default `getRateLimit()` reads.
+
+The core calls `verify()` for the login challenge and marks the session as verified only when it returns `true`. Setup, enable, disable, verify, and custom actions use the core's authenticated routes and rate limiters.
+
+## Views and routes
+
+Put the settings and challenge views under `resources/views`. The generated view namespace for `TwoFactor/EmailCode` is `twofactor_emailcode`. Return view names such as `twofactor_emailcode::profile_card` and `twofactor_emailcode::auth.two-factor.challenge`.
+
+The core owns the 2FA routes and renders the views returned by your extension. You do not need to register your own login challenge, setup, enable, or disable routes. The views should submit to the core's named 2FA routes with the method identifier and include CSRF tokens for browser requests.
+
+## Persistence and security
+
+Store per-user secrets and verification state safely. Prefer extension-owned tables and migrations over adding columns to core tables. Encrypt shared secrets and recovery material at rest, validate all request data, compare codes safely, and prevent replay where the method supports one-time challenges. Require password confirmation for sensitive enrollment or disable actions where appropriate.
+
+Do not log one-time codes, recovery codes, shared secrets, or other authentication material. Avoid returning those values in setup responses except when the user must see them once, and never return them again after enrollment. Enforce expiry, attempt limits, and rate limits appropriate to the delivery method. Treat email and SMS delivery as channels with their own risks rather than as equivalent to an authenticator app.
+
+After successfully enabling a method, the extension may use `App\Services\TwoFactor\TwoFactorService::markVerified($request, $user)` so the newly enrolled user is not immediately challenged again in the current session.
+
+:::danger The Sample 2FA extension is deliberately insecure
+The [Sample extension](https://github.com/Ctrlpanel-gg/extension-examples/tree/main/TwoFactor/Sample) writes a demonstration code to the log and returns it to the browser. It illustrates the lifecycle only. Never copy its code-delivery behavior into a production authentication method.
+:::
+
+For a production implementation, the panel's built-in [TOTP extension](https://github.com/Ctrlpanel-gg/panel/tree/main/app/Extensions/TwoFactor/Totp) is a useful reference for enrollment, challenge verification, encrypted secrets, and recovery codes.
