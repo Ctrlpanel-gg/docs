@@ -36,15 +36,18 @@ You can visit our demo panel [here](https://demo.ctrlpanel.gg)
 
 ## Compatibility
 
-The table lists actively maintained LTS or long-term-supported releases. A checkmark means the release is tested and supported. Releases marked "Not tested" are not officially supported. End-of-life releases are not supported.
+The table lists actively maintained LTS or long-term-supported releases. A checkmark means the release is tested and supported. Untested systems are not officially supported. End-of-life releases are not supported.
 
-| OS         | Version |     Status      | Notes      |
-| :--------- | :-----: | :-------------: | :--------- |
-| **Debian** |   12    | :white_check_mark: |            |
-|            |   13    | :white_check_mark: |            |
-| **Ubuntu** |  22.04  | :white_check_mark: |            |
-|            |  24.04  | :white_check_mark: |            |
-|            |  26.04  | :question:     | Not tested |
+| OS                      | Version | Status | Notes |
+| :---------------------- | :-----: | :----: | :---- |
+| **Debian**              | 12      | :white_check_mark: | |
+|                         | 13      | :white_check_mark: | |
+| **Ubuntu**              | 22.04   | :white_check_mark: | |
+|                         | 24.04   | :white_check_mark: | |
+|                         | 26.04   | :question: | Not tested |
+| **RHEL-based systems**¹ | Active versions | :question: | Likely to work if required dependencies are available, but not tested |
+
+_¹ RHEL, Rocky Linux, AlmaLinux, Oracle Linux, and CentOS Stream_
 
 ---
 
@@ -53,7 +56,8 @@ The table lists actively maintained LTS or long-term-supported releases. A check
 | **Pterodactyl** | :white_check_mark: |                                                                                                                                                |
 | **Jexactyl**    | :white_check_mark: |                                                                                                                                                |
 | **Pyrodactyl**  | :white_check_mark: |                                                                                                                                                |
-| **Pelican**     |        :o:         | **FULLY INCOMPATIBLE - SUPPORT IS NOT EXPECTED UNTIL OFFICIAL STABLE RELEASE. WE DO NOT RECOMMEND USING PELICAN FOR ANY PRODUCTION INSTANCES** |
+| **Calagopus**   |        :x:         | Not currently compatible. We have ideas for adding support in the future, but no timeline to share. |
+| **Pelican**     |        :x:         | Not currently compatible. We may revisit support after its official stable release. |
 
 ## Looking for a Server?
 
