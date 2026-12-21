@@ -121,8 +121,8 @@ paths:
       tags:
         - Notifications
     delete:
-      summary: 'Clear all user notifications'
-      operationId: clearAllUserNotifications
+      summary: 'Delete all user notifications'
+      operationId: deleteAllUserNotifications
       description: ''
       parameters: []
       responses:
@@ -240,7 +240,7 @@ paths:
         in: path
         name: notification_id
         description: 'The ID of the notification.'
-        example: 2491fec3-c7d7-47cd-9d82-cc76e851c124
+        example: 6481db11-cf2f-4d94-bb66-dc3e3052f456
         required: true
         schema:
           type: string
@@ -300,7 +300,7 @@ paths:
                     - both
                 users:
                   type: array
-                  description: 'The <code>id</code> of an existing record in the users table.'
+                  description: 'Must match an existing stored value.'
                   example:
                     - 16
                   items:
@@ -2519,6 +2519,16 @@ paths:
             type: string
             description: 'Filter results by suspended'
             example: null
+        -
+          in: query
+          name: 'filter[discordUser.id]'
+          description: 'Filter results by discordUser.id'
+          example: null
+          required: false
+          schema:
+            type: string
+            description: 'Filter results by discordUser.id'
+            example: null
       responses:
         200:
           description: ''
@@ -2817,6 +2827,16 @@ paths:
           schema:
             type: string
             description: 'Filter results by suspended'
+            example: null
+        -
+          in: query
+          name: 'filter[discordUser.id]'
+          description: 'Filter results by discordUser.id'
+          example: null
+          required: false
+          schema:
+            type: string
+            description: 'Filter results by discordUser.id'
             example: null
       responses:
         200:
